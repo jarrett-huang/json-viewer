@@ -1,17 +1,17 @@
 <h1 align="center">
     <a href="https://jsonviewer.io" target="_blank">
-        <img src="https://raw.githubusercontent.com/jarretthuang/json-viewer/main/public/android-chrome-256x256.png" alt="JSON Viewer" style="width: 36px; height: 36px; padding-right: 8px; vertical-align: middle; position: relative; top: -2px;" />
+        <img src="https://raw.githubusercontent.com/jarrett-huang/json-viewer/main/public/android-chrome-256x256.png" alt="JSON Viewer" style="width: 36px; height: 36px; padding-right: 8px; vertical-align: middle; position: relative; top: -2px;" />
     </a>
     JSON Viewer
 </h1>
 
 <div align="center">
-    <a href="https://github.com/jarretthuang/json-viewer/stargazers"><img src="https://img.shields.io/github/stars/jarretthuang/json-viewer" alt="Stars Badge"/></a>
-    <a href="https://github.com/jarretthuang/json-viewer/network/members"><img src="https://img.shields.io/github/forks/jarretthuang/json-viewer" alt="Forks Badge"/></a>
-    <a href="https://github.com/jarretthuang/json-viewer/pulls"><img src="https://img.shields.io/github/issues-pr/jarretthuang/json-viewer" alt="Pull Requests Badge"/></a>
-    <a href="https://github.com/jarretthuang/json-viewer/issues"><img src="https://img.shields.io/github/issues/jarretthuang/json-viewer" alt="Issues Badge"/></a>
-    <a href="https://github.com/jarretthuang/json-viewer/graphs/contributors"><img alt="GitHub contributors" src="https://img.shields.io/github/contributors/jarretthuang/json-viewer?color=2b9348"></a>
-    <a href="https://github.com/jarretthuang/json-viewer/blob/main/LICENSE"><img src="https://img.shields.io/github/license/jarretthuang/json-viewer?color=2b9348" alt="License Badge"/></a>
+    <a href="https://github.com/jarrett-huang/json-viewer/stargazers"><img src="https://img.shields.io/github/stars/jarrett-huang/json-viewer" alt="Stars Badge"/></a>
+    <a href="https://github.com/jarrett-huang/json-viewer/network/members"><img src="https://img.shields.io/github/forks/jarrett-huang/json-viewer" alt="Forks Badge"/></a>
+    <a href="https://github.com/jarrett-huang/json-viewer/pulls"><img src="https://img.shields.io/github/issues-pr/jarrett-huang/json-viewer" alt="Pull Requests Badge"/></a>
+    <a href="https://github.com/jarrett-huang/json-viewer/issues"><img src="https://img.shields.io/github/issues/jarrett-huang/json-viewer" alt="Issues Badge"/></a>
+    <a href="https://github.com/jarrett-huang/json-viewer/graphs/contributors"><img alt="GitHub contributors" src="https://img.shields.io/github/contributors/jarrett-huang/json-viewer?color=2b9348"></a>
+    <a href="https://github.com/jarrett-huang/json-viewer/blob/main/LICENSE"><img src="https://img.shields.io/github/license/jarrett-huang/json-viewer?color=2b9348" alt="License Badge"/></a>
 </div>
 
 ## Live app: [https://jsonviewer.io](https://jsonviewer.io)
@@ -119,7 +119,7 @@ npm run benchmark -- --base-url=http://127.0.0.1:3000 --runs=10 --payloads=1,5,1
 
 ## License
 
-Copyright @[Jarrett Huang](https://github.com/jarretthuang), under the [MIT License](https://github.com/jarretthuang/json-viewer/blob/main/LICENSE).
+Copyright @[Jarrett Huang](https://github.com/jarrett-huang), under the [MIT License](https://github.com/jarrett-huang/json-viewer/blob/main/LICENSE).
 
 ## Licensing
 
