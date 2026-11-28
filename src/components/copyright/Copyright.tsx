@@ -42,7 +42,7 @@ function Copyright() {
           <a
             className="underline active:opacity-50 md:hover:opacity-50"
             target="_blank"
-            href="https://github.com/jarretthuang/json-viewer"
+            href="https://github.com/jarrett-huang/json-viewer"
           >
             GitHub
           </a>
