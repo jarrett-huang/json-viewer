@@ -51,6 +51,13 @@ e2e/                             Playwright end-to-end coverage
 
 ## Implementation Notes
 
+- EthicalAds is disabled unless `NEXT_PUBLIC_ADS_ENABLED` is exactly `true`.
+  Keep it unset in every environment until launch is explicitly requested.
+  Replace the publisher placeholder in `src/lib/ads-config.ts` with the ID from
+  EthicalAds registration before enabling it. `EditorAd` waits for `usePro()`
+  to restore the saved license before mounting the client for free users.
+  The static below-editor slot keeps its reserved size on failed or empty fills.
+
 - Sentry error reporting is optional. Set `SENTRY_DSN` at build time (for the browser bundle) and runtime (for server/edge reporting). It is a public ingestion DSN, not an auth token. Without it, SDK initialization is skipped. Tracing, replay, and source-map uploads are not enabled.
 - Sentry uses `src/instrumentation.ts` for server/edge initialization and the native `src/instrumentation-client.ts` entry point in Next.js 15.3+, for browser initialization.
 

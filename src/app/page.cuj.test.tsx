@@ -2,6 +2,47 @@ import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from './page';
 import { XL_EXAMPLE_JSON_TEXT_LENGTH } from '@/components/json-viewer/assets/xlFixtures';
+import { STORAGE_KEY } from '../../pro/licensing/usePro';
+
+// Component tests verify the script boundary; CUJs exercise placement in the app.
+jest.mock('next/script', () => ({ __esModule: true, default: () => null }));
+
+describe('advertising CUJ', () => {
+  const originalFlag = process.env.NEXT_PUBLIC_ADS_ENABLED;
+  afterEach(() => {
+    if (originalFlag === undefined) delete process.env.NEXT_PUBLIC_ADS_ENABLED;
+    else process.env.NEXT_PUBLIC_ADS_ENABLED = originalFlag;
+    localStorage.removeItem(STORAGE_KEY);
+  });
+
+  test('default app has no ad placement', () => {
+    delete process.env.NEXT_PUBLIC_ADS_ENABLED;
+    render(<App />);
+    expect(screen.queryByRole('complementary', { name: 'Advertisement' })).toBeNull();
+  });
+
+  test('enabled free app places the ad below the working editor and above the footer', async () => {
+    process.env.NEXT_PUBLIC_ADS_ENABLED = 'true';
+    const user = userEvent.setup();
+    render(<App />);
+    const ad = screen.getByRole('complementary', { name: 'Advertisement' });
+    expect(ad.previousElementSibling).toHaveClass('JsonViewer');
+    expect(ad.nextElementSibling).toBe(screen.getByRole('contentinfo'));
+    await user.click(screen.getByRole('button', { name: /^example$/i }));
+    await user.click(screen.getByRole('tab', { name: /^view$/i }));
+    expect(await screen.findByLabelText(/json viewer tree/i)).toBeInTheDocument();
+    expect(ad).toBeInTheDocument();
+  });
+
+  test('enabled app stays ad-free for a saved Pro user', () => {
+    process.env.NEXT_PUBLIC_ADS_ENABLED = 'true';
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      key: 'test-license', valid: true, checkedAt: Date.now(),
+    }));
+    render(<App />);
+    expect(screen.queryByRole('complementary', { name: 'Advertisement' })).toBeNull();
+  });
+});
 
 describe('CUJ regression coverage', () => {
   // Full app renders and user interactions need headroom on loaded CI runners.
