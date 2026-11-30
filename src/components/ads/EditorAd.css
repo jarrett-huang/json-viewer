@@ -1,0 +1,34 @@
+/* Placement A: static, centered below the editor. The outer reservation never
+   depends on the client's injected content, CSS, successful fill, or errors. */
+.editor-ad {
+  box-sizing: border-box;
+  flex: 0 0 132px;
+  height: 132px;
+  width: min(520px, calc(100% - 16px));
+  margin: 12px auto 0;
+  padding: 12px;
+  border: 1px solid #c7e3e8;
+  border-radius: 10px;
+  background: #f2fafb;
+  color: #28545e;
+  overflow: auto;
+}
+
+.dark .editor-ad {
+  border-color: #29434a;
+  background: #101e22;
+  color: #d5edf0;
+}
+
+.editor-ad-disclosure {
+  display: block;
+  font-size: 10px;
+  line-height: 16px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.editor-ad [data-ea-publisher] {
+  --ea-font-size: 13px;
+  --ea-font-family: inherit;
+}
