@@ -27,24 +27,24 @@ export default function PrivacyPage() {
         </p>
       </section>
       <section>
-        <h2>Vercel Analytics and hosting</h2>
+        <h2>Cloudflare Web Analytics and hosting</h2>
         <p>
-          We use Vercel Web Analytics to understand site traffic and improve
-          JSON Viewer. It collects usage information such as page views,
-          referring sites, browser and device types, and country. Vercel
-          describes Web Analytics as using anonymized data without analytics
-          cookies. Learn more in the{" "}
-          <a href="https://vercel.com/docs/analytics/privacy-policy">
-            Vercel Analytics privacy documentation
+          When enabled, Cloudflare Web Analytics helps us understand site traffic
+          and improve JSON Viewer. It collects usage and performance information
+          such as page views, referring sites, browser and device types, country,
+          and page load timings. It does not use analytics cookies or track
+          individual visitors across websites. Learn more in the{" "}
+          <a href="https://www.cloudflare.com/web-analytics/">
+            Cloudflare Web Analytics documentation
           </a>
           .
         </p>
         <p>
-          Vercel also hosts the site and may process technical request
+          Cloudflare Workers hosts the site. Cloudflare may process technical request
           information, including IP addresses and URLs, to deliver and secure
           the service. See the{" "}
-          <a href="https://vercel.com/legal/privacy-notice">
-            Vercel Privacy Notice
+          <a href="https://www.cloudflare.com/privacypolicy/">
+            Cloudflare Privacy Policy
           </a>
           .
         </p>
