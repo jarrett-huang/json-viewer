@@ -26,6 +26,25 @@ For browser coverage:
 npm run test:e2e
 ```
 
+For the Cloudflare Workers preview (Wrangler login required):
+
+```bash
+npm run build:cloudflare
+npm run preview:cloudflare
+npm run deploy:cloudflare:preview
+PLAYWRIGHT_BASE_URL=https://json-viewer-preview.jarethuang.workers.dev npm run test:e2e -- --project=chromium
+```
+
+The checked-in Wrangler config deploys only `json-viewer-preview` on workers.dev.
+It intentionally has no routes or custom domains. Keep `minify: true` to reduce
+startup work and `keep_names: false` for next-themes' serialized browser script.
+Do not enable Workers Paid or change DNS as part of preview work.
+Secrets are configured separately on the Worker; `.env.local` is not uploaded.
+Sentry's browser DSN is baked in at build time; server reporting additionally
+needs the `SENTRY_DSN` Worker secret. Workers uses the request-scoped wrapper in
+`worker.ts`, with shared privacy controls in `src/sentry-server-privacy.ts`.
+License throttling remains in-memory per isolate, not a global distributed limit.
+
 Playwright may require installed browser binaries. If Firefox/WebKit are missing locally, Chromium-only checks can still be useful, but mention the limitation.
 
 For manual performance benchmarking against a running app:

@@ -15,7 +15,7 @@ jest.mock("@upstash/redis", () => ({
   })),
 }));
 jest.mock("stripe", () =>
-  jest.fn().mockImplementation(() => ({
+  Object.assign(jest.fn().mockImplementation(() => ({
     customers: { list: mockCustomers },
     checkout: {
       sessions: {
@@ -24,14 +24,15 @@ jest.mock("stripe", () =>
         list: mockSessions,
       },
     },
-    webhooks: { constructEvent: mockConstruct },
-  }))
+    webhooks: { constructEventAsync: mockConstruct },
+  })), { createFetchHttpClient: jest.fn(() => ({ fetch: true })) })
 );
 jest.mock("resend", () => ({
   Resend: jest.fn().mockImplementation(() => ({ emails: { send: mockSend } })),
 }));
 import { POST as checkout } from "../../src/app/api/checkout/create/route";
 import { POST as webhook } from "../../src/app/api/stripe/webhook/route";
+import Stripe from "stripe";
 import { getStripe, paidLicense } from "./stripe";
 import { STRIPE_PRICE_ID, STRIPE_PRODUCT_ID } from "@/lib/pro-config";
 import { verifyLicense } from "./keys";
@@ -486,4 +487,17 @@ it("fails open without either credential pair", async () => {
   expect(mockSadd).not.toHaveBeenCalled();
   expect(mockSismember).not.toHaveBeenCalled();
   expect(console.info).toHaveBeenCalledWith("[stripe] revocation_not_configured");
+});
+
+it("uses Stripe's fetch transport for Workers compatibility", () => {
+  getStripe();
+  expect(Stripe.createFetchHttpClient).toHaveBeenCalled();
+  expect(Stripe).toHaveBeenLastCalledWith("sk_test_fixture", { httpClient: { fetch: true } });
+});
+it("awaits asynchronous signature verification before fulfillment", async () => {
+  mockConstruct.mockResolvedValue({ type: "checkout.session.completed", data: { object: { id: paid.id } } });
+  expect((await webhook(request())).status).toBe(200);
+  expect(mockSend).toHaveBeenCalledTimes(1);
+  mockConstruct.mockRejectedValue(new Error("invalid"));
+  expect((await webhook(request())).status).toBe(400);
 });

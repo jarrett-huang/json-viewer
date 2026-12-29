@@ -6,6 +6,7 @@ describe('optional Sentry initialization', () => {
   beforeEach(() => {
     jest.resetModules();
     process.env = { ...originalEnv };
+    delete process.env.JSON_VIEWER_RUNTIME;
     delete process.env.SENTRY_DSN;
     delete process.env.NEXT_PUBLIC_SENTRY_DSN;
   });
@@ -29,6 +30,16 @@ describe('optional Sentry initialization', () => {
     await register();
     const Sentry = await import('@sentry/nextjs');
     expect(Sentry.init).toHaveBeenCalledWith(expect.objectContaining({ dsn: process.env.SENTRY_DSN }));
+  });
+
+  it('leaves Workers initialization to the request-scoped wrapper', async () => {
+    process.env.JSON_VIEWER_RUNTIME = 'cloudflare';
+    process.env.SENTRY_DSN = 'https://public@example.com/1';
+    process.env.NEXT_RUNTIME = 'nodejs';
+    const { register } = await import('./instrumentation');
+    await register();
+    const Sentry = await import('@sentry/nextjs');
+    expect(Sentry.init).not.toHaveBeenCalled();
   });
 
   it('skips browser initialization without a DSN', async () => {
