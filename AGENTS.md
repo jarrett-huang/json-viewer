@@ -35,8 +35,14 @@ npm run deploy:cloudflare:preview
 PLAYWRIGHT_BASE_URL=https://json-viewer-preview.jarethuang.workers.dev npm run test:e2e -- --project=chromium
 ```
 
-The checked-in Wrangler config deploys only `json-viewer-preview` on workers.dev.
-It intentionally has no routes or custom domains. Keep `minify: true` to reduce
+The default Wrangler config deploys `json-viewer-preview` on workers.dev.
+The `production` environment deploys `json-viewer` on `jsonviewer.io` through a
+Workers Custom Domain. Build production with `npm run build:cloudflare -- --env production`
+and deploy with `npm run deploy:cloudflare:production`. Keep Workers on the Free
+tier; never enable Workers Paid without explicit approval. Pro stays disabled.
+Rollback: remove the production Custom Domain and restore the DNS-only apex A
+record to `76.76.21.21`. Preserve all email DNS records; no `www` record is configured.
+Keep `minify: true` to reduce
 startup work and `keep_names: false` for next-themes' serialized browser script.
 Do not enable Workers Paid or change DNS as part of preview work.
 Secrets are configured separately on the Worker; `.env.local` is not uploaded.

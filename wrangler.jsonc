@@ -16,5 +16,19 @@
     { "binding": "WORKER_SELF_REFERENCE", "service": "json-viewer-preview" }
   ],
   "vars": { "JSON_VIEWER_RUNTIME": "cloudflare" },
-  "observability": { "enabled": false }
+  "observability": { "enabled": false },
+  "env": {
+    "production": {
+      "name": "json-viewer",
+      "workers_dev": true,
+      "routes": [{ "pattern": "jsonviewer.io", "custom_domain": true }],
+      "services": [
+        { "binding": "WORKER_SELF_REFERENCE", "service": "json-viewer" }
+      ],
+      "vars": {
+        "JSON_VIEWER_RUNTIME": "cloudflare",
+        "NEXT_PUBLIC_PRO_ENABLED": "false"
+      }
+    }
+  }
 }
