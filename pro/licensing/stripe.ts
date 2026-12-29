@@ -8,7 +8,9 @@ import { isLicenseKeyRevoked } from "./revocation";
 import { licenseEmailHtml, licenseEmailText } from "./email";
 export function getStripe() {
   return process.env.STRIPE_SECRET_KEY
-    ? new Stripe(process.env.STRIPE_SECRET_KEY)
+    ? new Stripe(process.env.STRIPE_SECRET_KEY, {
+        httpClient: Stripe.createFetchHttpClient(),
+      })
     : null;
 }
 export async function paidLicense(stripe: Stripe, sessionId: string) {

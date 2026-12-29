@@ -1,4 +1,5 @@
 import {
+  MAX_SHARE_URL_LENGTH,
   buildUrlWithQueryParam,
   buildUrlWithoutQueryParam,
   decodeJsonQueryParam,
@@ -38,4 +39,22 @@ describe("jsonUrlUtils", () => {
     const url = buildUrlWithoutQueryParam("https://example.com/path?x=1&json=abc", "json");
     expect(url).toBe("https://example.com/path?x=1");
   });
+});
+
+// LZ-string's URI alphabet contains '+', which URLSearchParams percent-encodes.
+test("budgets serialized query bytes rather than compressed characters", () => {
+  const text = Array.from({ length: 1000 }, (_, i) => Math.sin(i).toString(36)).join("");
+  const encoded = encodeJsonQueryParam(text, 100_000)!;
+  expect(encoded).toContain("+");
+  expect(encodeJsonQueryParam(text, encoded.length)).toBeUndefined();
+});
+
+test("bounds the final URL including origin, other parameters and escaping", () => {
+  const base = "https://json-viewer-preview.example.workers.dev/?theme=dark";
+  const value = "+".repeat(5000);
+  const url = buildUrlWithQueryParam(base, "json", value)!;
+  expect(url.length).toBeLessThanOrEqual(MAX_SHARE_URL_LENGTH);
+  expect(new URL(url).searchParams.get("json")).toBe(value);
+  expect(buildUrlWithQueryParam(base + "x".repeat(1000), "json", value)).toBeUndefined();
+  expect(buildUrlWithQueryParam(base, "json", "+".repeat(5500))).toBeUndefined();
 });

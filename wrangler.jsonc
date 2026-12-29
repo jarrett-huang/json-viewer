@@ -1,0 +1,34 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "json-viewer-preview",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-29",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "workers_dev": true,
+  "minify": true,
+  // next-themes serializes a function; keep_names injects an out-of-scope helper.
+  "keep_names": false,
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    { "binding": "WORKER_SELF_REFERENCE", "service": "json-viewer-preview" }
+  ],
+  "vars": { "JSON_VIEWER_RUNTIME": "cloudflare" },
+  "observability": { "enabled": false },
+  "env": {
+    "production": {
+      "name": "json-viewer",
+      "workers_dev": true,
+      "routes": [{ "pattern": "jsonviewer.io", "custom_domain": true }],
+      "services": [
+        { "binding": "WORKER_SELF_REFERENCE", "service": "json-viewer" }
+      ],
+      "vars": {
+        "JSON_VIEWER_RUNTIME": "cloudflare",
+        "NEXT_PUBLIC_PRO_ENABLED": "false"
+      }
+    }
+  }
+}
