@@ -51,6 +51,34 @@ e2e/                             Playwright end-to-end coverage
 
 ## Implementation Notes
 
+- Carbon Ads is off unless `NEXT_PUBLIC_ADS_ENABLED=true`. Leave all deployment
+  flags unchanged until launch is requested. Application submitted Dec 26, 2026;
+  approval and dashboard tag are pending. PR #84 (EthicalAds) is not used or merged.
+- After approval, copy the dashboard tag's `serve` value into
+  `NEXT_PUBLIC_CARBON_ZONE_ID` (the name refers to the serve code, not a numeric
+  legacy `zoneid`) and its `placement` value into `NEXT_PUBLIC_CARBON_PLACEMENT`.
+  Both default to absent; either missing means no slot and no network request.
+  Verify the supplied tag/format with Carbon before enabling; this implementation
+  uses the classic image/text unit. If Carbon assigns a different format or extra
+  tag parameters, update the integration to match the approved tag first.
+- `NEXT_PUBLIC_*` values are build-time settings: rebuild/redeploy after changing
+  them. Roll back by setting `NEXT_PUBLIC_ADS_ENABLED=false` and redeploying.
+- The one static Carbon unit sits at the top right beside the editor at desktop
+  widths >=1024px, preserving editor height and leaving its controls unobstructed.
+  On narrower screens it sits just above the editor. No sticky behavior, refresh,
+  other ad network, or hidden Carbon attribution. Confirm placement with Carbon:
+  https://www.carbonads.net/placement-policy (1366x768 initial visibility).
+- The ad waits for saved-license restoration. Pro and cached-valid licenses
+  (including those awaiting revalidation) load no ad code. Storage read failure
+  suppresses ads conservatively. Existing requests made before a free user upgrades
+  cannot be undone; upgrading removes the slot and cancels pending insertion.
+- The donation banner remains implemented but is not mounted whenever the ads
+  flag is true, even with missing IDs or for Pro. Flag off restores its existing
+  dismissal behavior. This keeps the personal donation promotion out of the
+  Carbon layout. Text-only footer links remain ordinary in-house links.
+- Privacy copy discloses conditional Carbon loading and third-party page access;
+  do not claim the script is sandboxed or that editor content is inaccessible.
+
 - Sentry error reporting is optional. Set `SENTRY_DSN` at build time (for the browser bundle) and runtime (for server/edge reporting). It is a public ingestion DSN, not an auth token. Without it, SDK initialization is skipped. Tracing, replay, and source-map uploads are not enabled.
 - Sentry uses `src/instrumentation.ts` for server/edge initialization and the native `src/instrumentation-client.ts` entry point in Next.js 15.3+, for browser initialization.
 
