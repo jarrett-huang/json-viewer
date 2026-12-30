@@ -8,7 +8,7 @@ it("includes the license key, activation and recovery links, and PRO badge", () 
   expect(html).toContain('href="https://jsonviewer.io/pro"');
   expect(html).toContain('href="https://jsonviewer.io/pro/lost-key"');
   expect(html).toMatch(/<span[^>]*border:[^>]*>PRO<\/span>/);
-  expect(html).toContain("Thank you for choosing JSON Viewer PRO.");
+  expect(html).toContain("Activate your license for ad-free JSON Viewer.");
 });
 
 it("escapes HTML characters in the license key", () => {
@@ -19,6 +19,6 @@ it("escapes HTML characters in the license key", () => {
 
 it("preserves the plain text fallback with the PRO product name", () => {
   expect(licenseEmailText(key)).toBe(
-    `Thank you for choosing JSON Viewer PRO. Keep this key safe:\n\n${key}\n\nActivate it at https://jsonviewer.io/pro`
+    `Thank you for choosing JSON Viewer PRO. Activate your license for ad-free JSON Viewer. Keep this key safe:\n\n${key}\n\nActivate it at https://jsonviewer.io/pro`
   );
 });

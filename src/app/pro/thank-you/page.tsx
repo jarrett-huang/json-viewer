@@ -1,5 +1,9 @@
 import { getStripe, paidLicense } from "../../../../pro/licensing/stripe";
 import { ThankYouScreen } from "../../../../pro/licensing/Screens";
+import {
+  isLicenseKeyRevoked,
+  isRevocationConfigured,
+} from "../../../../pro/licensing/revocation";
 export const metadata = {
   title: "Thank you",
   referrer: "no-referrer" as const,
@@ -24,7 +28,9 @@ export default async function Page({
   ) {
     try {
       const license = await paidLicense(stripe, id);
-      if (license) completion = { key: license.key, emailSent: false };
+      if (!isRevocationConfigured()) throw new Error("revocation_not_configured");
+      if (license && !(await isLicenseKeyRevoked(license.key)))
+        completion = { key: license.key, emailSent: false };
     } catch {
       console.warn("[stripe] confirmation_unavailable");
     }

@@ -13,10 +13,11 @@ route adapters do import its licensing code.
 - `POST /api/stripe/webhook` verifies the Stripe signature against the raw request
   body. Completed and asynchronous-success checkout events retrieve the session,
   verify paid status, payment mode, quantity, price and product, then mint a key
-  and email it through Resend. Missing Resend configuration skips email; delivery
-  errors return 502 so Stripe can retry.
+  and email it through Resend. Missing Resend configuration and delivery errors
+  return 500 so Stripe can retry.
 - `/pro/thank-you?session_id=…` independently retrieves and verifies the purchase
-  and re-mints the key for display. It does not confirm email delivery.
+  and checks Redis revocation before displaying the key. Missing or unavailable
+  Redis withholds the key. It does not confirm email delivery.
 - `/pro/lost-key` submits an email form to `POST /api/license/resend`. The endpoint
   queries Stripe customers using the as-entered and lowercased email, deduplicates
   matches, and scans the latest 1,000 completed checkout sessions for a
@@ -30,7 +31,7 @@ route adapters do import its licensing code.
 key signing/verification, validation handler and Stripe/Resend helpers.
 `src/app/pro/**` supplies page adapters; `src/app/api/**` supplies checkout,
 webhook and license endpoints. `src/lib/pro-config.ts` defines the displayed
-price and Stripe product/price IDs.
+price and development fallback Stripe product/price IDs.
 
 ## License keys
 
@@ -44,8 +45,16 @@ device count.
 
 ## Configuration and security
 
-Server-only Vercel variables are `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`,
-`LICENSE_KEY_SECRET` and `RESEND_API_KEY`. Rotating `LICENSE_KEY_SECRET`
+Server-only runtime variables are `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`,
+`LICENSE_KEY_SECRET`, `RESEND_API_KEY`, `STRIPE_PRODUCT_ID` and `STRIPE_PRICE_ID`.
+Catalog IDs are read at request time and override `pro-config` defaults. Both IDs
+are required whenever `NODE_ENV=production` (including production-mode preview
+builds); only local development/test can fall back to the existing sandbox IDs.
+Select sandbox or live mode with the environment's matching Stripe key and catalog
+IDs. Checkout requires Stripe, both production catalog IDs, the license signing
+secret, Resend and a Redis URL/token pair before creating a session; the webhook
+signing secret is required by the webhook, not checkout. Worker runtime secrets
+are configured separately from build-time public flags. Rotating `LICENSE_KEY_SECRET`
 invalidates issued keys. Never put a secret in a public `NEXT_PUBLIC_*` variable.
 
 `NEXT_PUBLIC_PRO_ENABLED=true` enables the badge, `/pro` purchase/activation
@@ -68,15 +77,20 @@ re-sent. Link an Upstash Redis store via the Vercel Marketplace and configure
 `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` (preferred), or
 `KV_REST_API_URL` and `KV_REST_API_TOKEN` for integrations that inject the legacy
 names. The client uses `@upstash/redis`, falling back to the legacy name for each
-missing preferred variable. Without both a URL and a token, revocation is skipped and the
-refund webhook logs a fixed code; validation continues to accept signed keys.
-Redis errors return 502 from the webhook so Stripe retries. Partial refunds do not
+missing preferred variable. Missing Redis credentials or Redis write errors return
+500 from the refund webhook so Stripe retries; logs use fixed codes. Validation
+retains its existing signature-only behavior when Redis is unconfigured. Partial refunds do not
 revoke licenses. The human issuing the refund enforces the 14-day window;
 code does not enforce it. Fair use is a stated policy only.
 
 ## Current status and future work
 
-Pro tools are coming soon. Live mode needs live product/price IDs, webhook configuration and keys in Vercel, plus explicit launch review.
+The initial Pro launch is ad-free access for $19.99 USD one-time. Diff/compare
+and the other previously listed future tools are included when they ship; they
+are not available today. Production Pro remains disabled until Stripe live
+checkout, fulfillment and refunds have been verified and launch is approved.
+Carbon ads remain enabled for free users. Do not flip the flag as part of launch
+preparation.
 
 Reported sandbox verification on November 6, 2026: a sandbox purchase completed,
 the webhook fired, the license email arrived and the key validated

@@ -33,7 +33,7 @@ jest.mock("resend", () => ({
 import { POST as checkout } from "../../src/app/api/checkout/create/route";
 import { POST as webhook } from "../../src/app/api/stripe/webhook/route";
 import Stripe from "stripe";
-import { getStripe, paidLicense } from "./stripe";
+import { getStripe, getStripeCatalog, paidLicense } from "./stripe";
 import { STRIPE_PRICE_ID, STRIPE_PRODUCT_ID } from "@/lib/pro-config";
 import { verifyLicense } from "./keys";
 import { Redis } from "@upstash/redis";
@@ -61,8 +61,10 @@ const request = (signature: string | null = "valid-signature") =>
   });
 beforeEach(() => {
   jest.clearAllMocks();
-  delete process.env.UPSTASH_REDIS_REST_URL;
-  delete process.env.UPSTASH_REDIS_REST_TOKEN;
+  process.env.UPSTASH_REDIS_REST_URL = "https://redis.example.com";
+  process.env.UPSTASH_REDIS_REST_TOKEN = "test-token";
+  delete process.env.STRIPE_PRICE_ID;
+  delete process.env.STRIPE_PRODUCT_ID;
   delete process.env.KV_REST_API_URL;
   delete process.env.KV_REST_API_TOKEN;
   mockSadd.mockReset().mockResolvedValue(1);
@@ -102,6 +104,7 @@ it("creates a one-time Managed Payments session with the configured price", asyn
     success_url:
       "https://jsonviewer.io/pro/thank-you?session_id={CHECKOUT_SESSION_ID}",
     cancel_url: "https://jsonviewer.io/pro",
+    custom_text: { submit: { message: expect.stringContaining("ad-free access") } },
   });
 });
 it("degrades gracefully without Stripe configuration", async () => {
@@ -179,9 +182,10 @@ it.each([
   expect((await webhook(request())).status).toBe(200);
   expect(mockSend).not.toHaveBeenCalled();
 });
-it("skips email when unset but retains server-verified key delivery", async () => {
+it("retries fulfillment when email configuration is missing", async () => {
   delete process.env.RESEND_API_KEY;
-  expect((await webhook(request())).status).toBe(200);
+  expect((await webhook(request())).status).toBe(500);
+  expect(console.warn).toHaveBeenCalledWith("[stripe] license_email_not_configured");
   expect(mockSend).not.toHaveBeenCalled();
   expect(await paidLicense(getStripe()!, paid.id)).toMatchObject({
     key: expect.any(String),
@@ -189,7 +193,7 @@ it("skips email when unset but retains server-verified key delivery", async () =
 });
 it("returns retryable failure on email errors without logging payment data", async () => {
   mockSend.mockResolvedValue({ error: { message: "private-data" } });
-  expect((await webhook(request())).status).toBe(502);
+  expect((await webhook(request())).status).toBe(500);
   expect(console.warn).toHaveBeenCalledWith("[stripe] fulfillment_unavailable");
 });
 
@@ -374,17 +378,17 @@ it("does not revoke partial refunds", async () => {
   expect(mockSadd).not.toHaveBeenCalled();
   expect(mockSessions).not.toHaveBeenCalled();
 });
-it("acknowledges refunds without KV and logs a fixed code", async () => {
+it("retries refunds without Redis and logs a fixed code", async () => {
   refund();
   delete process.env.UPSTASH_REDIS_REST_TOKEN;
-  expect((await webhook(request())).status).toBe(200);
+  expect((await webhook(request())).status).toBe(500);
   expect(mockSadd).not.toHaveBeenCalled();
-  expect(console.info).toHaveBeenCalledWith("[stripe] revocation_not_configured");
+  expect(console.warn).toHaveBeenCalledWith("[stripe] revocation_not_configured");
 });
 it("retries KV failures without logging private data", async () => {
   refund();
   mockSadd.mockRejectedValue(new Error("private-data"));
-  expect((await webhook(request())).status).toBe(502);
+  expect((await webhook(request())).status).toBe(500);
   expect(console.warn).toHaveBeenCalledWith("[stripe] fulfillment_unavailable");
 });
 it("acknowledges a refund without a checkout session", async () => {
@@ -450,6 +454,8 @@ it("hashes revoked keys with SHA-256 hex", () => {
 });
 
 it("uses the legacy KV credentials for revocation when Upstash credentials are absent", async () => {
+  delete process.env.UPSTASH_REDIS_REST_URL;
+  delete process.env.UPSTASH_REDIS_REST_TOKEN;
   process.env.KV_REST_API_URL = "https://legacy-redis.example.com";
   process.env.KV_REST_API_TOKEN = "legacy-token";
   mockSismember.mockResolvedValue(1);
@@ -479,14 +485,16 @@ it("prefers Upstash credentials over legacy KV credentials", async () => {
   });
 });
 
-it("fails open without either credential pair", async () => {
-  await revokeLicenseKey("test-key");
+it("refuses revocation without either credential pair", async () => {
+  delete process.env.UPSTASH_REDIS_REST_URL;
+  delete process.env.UPSTASH_REDIS_REST_TOKEN;
+  await expect(revokeLicenseKey("test-key")).rejects.toThrow("revocation_not_configured");
   await expect(isLicenseKeyRevoked("test-key")).resolves.toBe(false);
 
   expect(Redis).not.toHaveBeenCalled();
   expect(mockSadd).not.toHaveBeenCalled();
   expect(mockSismember).not.toHaveBeenCalled();
-  expect(console.info).toHaveBeenCalledWith("[stripe] revocation_not_configured");
+  expect(console.warn).toHaveBeenCalledWith("[stripe] revocation_not_configured");
 });
 
 it("uses Stripe's fetch transport for Workers compatibility", () => {
@@ -500,4 +508,55 @@ it("awaits asynchronous signature verification before fulfillment", async () => 
   expect(mockSend).toHaveBeenCalledTimes(1);
   mockConstruct.mockRejectedValue(new Error("invalid"));
   expect((await webhook(request())).status).toBe(400);
+});
+
+
+it.each([
+  "STRIPE_SECRET_KEY", "LICENSE_KEY_SECRET", "RESEND_API_KEY",
+  "UPSTASH_REDIS_REST_URL", "UPSTASH_REDIS_REST_TOKEN",
+])("blocks checkout without %s before creating a session", async (name) => {
+  delete process.env[name];
+  expect((await checkout(request())).status).toBe(503);
+  expect(mockCreate).not.toHaveBeenCalled();
+});
+
+it("does not require the webhook signing secret to create checkout", async () => {
+  delete process.env.STRIPE_WEBHOOK_SECRET;
+  mockCreate.mockResolvedValue({ url: "https://checkout.stripe.com/test" });
+  expect((await checkout(request())).status).toBe(200);
+});
+
+it.each(["STRIPE_PRICE_ID", "STRIPE_PRODUCT_ID"])(
+  "refuses production checkout and verification without explicit %s", async (name) => {
+    process.env = { ...process.env, NODE_ENV: "production" };
+    process.env.STRIPE_PRICE_ID = "price_live_fixture";
+    process.env.STRIPE_PRODUCT_ID = "prod_live_fixture";
+    delete process.env[name];
+    expect(getStripeCatalog()).toBeNull();
+    expect((await checkout(request())).status).toBe(503);
+    expect(mockCreate).not.toHaveBeenCalled();
+    await expect(paidLicense(getStripe()!, paid.id)).rejects.toThrow("stripe_catalog_not_configured");
+    expect(mockRetrieve).not.toHaveBeenCalled();
+  }
+);
+
+it.each(["test", "production"])("uses environment catalog for checkout and fulfillment in %s", async (environment) => {
+  process.env = { ...process.env, NODE_ENV: environment };
+  process.env.STRIPE_PRICE_ID = "price_environment_fixture";
+  process.env.STRIPE_PRODUCT_ID = "prod_environment_fixture";
+  mockCreate.mockResolvedValue({ url: "https://checkout.stripe.com/test" });
+  expect((await checkout(request())).status).toBe(200);
+  expect(mockCreate).toHaveBeenCalledWith(expect.objectContaining({
+    line_items: [{ price: "price_environment_fixture", quantity: 1 }],
+  }));
+  expect(await paidLicense(getStripe()!, paid.id)).toBeNull();
+  mockRetrieve.mockResolvedValue({ ...paid, line_items: { data: [{ quantity: 1, price: {
+    id: "price_environment_fixture", product: "prod_environment_fixture",
+  } }] } });
+  expect((await webhook(request())).status).toBe(200);
+  expect(mockSend).toHaveBeenCalledTimes(1);
+});
+
+it("uses the development catalog fallback outside production", () => {
+  expect(getStripeCatalog()).toEqual({ priceId: STRIPE_PRICE_ID, productId: STRIPE_PRODUCT_ID });
 });

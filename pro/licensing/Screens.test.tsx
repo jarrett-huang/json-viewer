@@ -73,7 +73,7 @@ it("shows a retry message on recovery delivery failure", async () => {
 it("keeps completion unconfirmed until a verified adapter supplies it", () => {
   const view = render(<ThankYouScreen />);
   expect(
-    screen.getByText(/Purchase confirmation is not connected/)
+    screen.getByText(/We could not confirm an active license/)
   ).toBeInTheDocument();
   view.rerender(
     <ThankYouScreen completion={{ key: "verified-key", emailSent: true }} />
@@ -124,6 +124,7 @@ it("presents the quiet upgrade with honest rollout copy and activation controls"
   expect(
     screen.queryByRole("link", { name: "Upgrade to PRO" })
   ).not.toBeInTheDocument();
+  expect(screen.getByText(/Ad-free access is available now/)).toBeInTheDocument();
   expect(screen.getByText(PRO_PRICE_DISPLAY)).toBeInTheDocument();
   expect(screen.getByText(/USD · one-time purchase/)).toBeInTheDocument();
   expect(
@@ -133,7 +134,7 @@ it("presents the quiet upgrade with honest rollout copy and activation controls"
   ).toBeInTheDocument();
   expect(
     screen.getByText(
-      /Coming soon. Your license unlocks these tools as they roll out/
+      /Future tools are included when they ship. These are not available yet/
     )
   ).toBeInTheDocument();
   expect(
