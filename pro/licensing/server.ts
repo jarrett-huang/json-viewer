@@ -24,7 +24,9 @@ function limited(request: Request, operation: string) {
     if (times[times.length - 1] <= now - WINDOW) attempts.delete(key);
   });
   const ip =
-    process.env.VERCEL === "1"
+    process.env.JSON_VIEWER_RUNTIME === "cloudflare"
+      ? request.headers.get("cf-connecting-ip") || "unknown"
+      : process.env.VERCEL === "1"
       ? request.headers.get("x-vercel-forwarded-for") || "unknown"
       : "shared";
   const id = hash(`${operation}:${ip}`);

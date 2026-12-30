@@ -206,7 +206,7 @@ function JsonViewer({ createNotification }: WithNotification) {
           window.location.href,
           JSON_QUERY_PARAM,
           encodedText
-        )
+        ) ?? buildUrlWithoutQueryParam(window.location.href, JSON_QUERY_PARAM)
       : buildUrlWithoutQueryParam(window.location.href, JSON_QUERY_PARAM);
 
     window.history.pushState({ path: newUrl }, "", newUrl);

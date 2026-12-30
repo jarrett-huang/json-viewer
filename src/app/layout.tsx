@@ -85,7 +85,7 @@ export default function RootLayout({
       <body className={fontsCssClass}>
         <ThemeProvider>
           {children}
-          <Analytics />
+          {process.env.VERCEL === "1" && <Analytics />}
         </ThemeProvider>
       </body>
     </html>

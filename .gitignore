@@ -45,3 +45,9 @@ next-env.d.ts
 .yarn
 .yarnrc
 yarn.lock
+
+# Cloudflare / OpenNext
+.open-next/
+.wrangler/
+.dev.vars*
+cloudflare-env.d.ts

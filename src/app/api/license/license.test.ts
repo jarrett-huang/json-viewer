@@ -106,3 +106,47 @@ it("skips KV for invalid signatures and absent configuration", async () => {
   await validate(request({ key: "invalid" }));
   expect(mockSismember).not.toHaveBeenCalled();
 });
+
+it("trusts only Cloudflare's connecting IP in the Workers runtime", async () => {
+  process.env.JSON_VIEWER_RUNTIME = "cloudflare";
+  process.env.VERCEL = "1"; // Cloudflare takes precedence over stale Vercel variables.
+  const from = (ip: string, spoof = "spoofed") => new Request("https://example.com/api/license", {
+    method: "POST", body: "{}", headers: {
+      "cf-connecting-ip": ip, "x-forwarded-for": spoof, "x-vercel-forwarded-for": spoof,
+    },
+  });
+  for (let i = 0; i < 20; i++) expect((await validate(from("192.0.2.1", String(i)))).status).toBe(400);
+  expect((await validate(from("192.0.2.1", "new-spoof"))).status).toBe(429);
+  expect((await validate(from("192.0.2.2"))).status).toBe(400);
+});
+it("ignores client-supplied proxy headers outside trusted deployments", async () => {
+  delete process.env.JSON_VIEWER_RUNTIME;
+  delete process.env.VERCEL;
+  for (let i = 0; i < 21; i++) {
+    const response = await validate(new Request("https://example.com/api/license", {
+      method: "POST", body: "{}", headers: {
+        "cf-connecting-ip": `192.0.2.${i}`, "x-forwarded-for": String(i),
+      },
+    }));
+    expect(response.status).toBe(i === 20 ? 429 : 400);
+  }
+});
+it("uses a shared bucket when Cloudflare's trusted IP is missing", async () => {
+  process.env.JSON_VIEWER_RUNTIME = "cloudflare";
+  for (let i = 0; i < 21; i++) {
+    const response = await validate(new Request("https://example.com/api/license", {
+      method: "POST", body: "{}", headers: { "x-forwarded-for": `192.0.2.${i}` },
+    }));
+    expect(response.status).toBe(i === 20 ? 429 : 400);
+  }
+});
+it("keeps Vercel's trusted IP behavior for rollback", async () => {
+  delete process.env.JSON_VIEWER_RUNTIME;
+  process.env.VERCEL = "1";
+  const from = (ip: string) => new Request("https://example.com/api/license", {
+    method: "POST", body: "{}", headers: { "x-vercel-forwarded-for": ip },
+  });
+  for (let i = 0; i < 20; i++) await validate(from("192.0.2.1"));
+  expect((await validate(from("192.0.2.1"))).status).toBe(429);
+  expect((await validate(from("192.0.2.2"))).status).toBe(400);
+});

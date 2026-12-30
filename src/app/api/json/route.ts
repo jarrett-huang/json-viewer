@@ -73,5 +73,11 @@ export async function POST(request: Request) {
     encoded,
   );
 
+  if (!viewUrl) {
+    return NextResponse.json(
+      { error: "JSON payload is too large to encode in URL. Try a smaller payload." },
+      { status: 413 },
+    );
+  }
   return NextResponse.json({ url: viewUrl });
 }
