@@ -5,10 +5,26 @@ import { waitForEditor } from "./helpers/editor";
 const testImage = `data:image/svg+xml,${encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" width="130" height="100"><rect width="130" height="100" fill="#28545e"/><text x="12" y="45" fill="white" font-size="13">Carbon preview</text><text x="12" y="65" fill="white" font-size="11">Test creative</text></svg>'
 )}`;
-const mockMarkup = `<a class="carbon-img" href="#"><img width="130" height="100" alt="Test creative" src="${testImage}"></a><a class="carbon-text" href="#">Developer tools for building, testing, and shipping your next project.</a><a class="carbon-poweredby" href="#">ads via Carbon</a>`;
-const mockCarbon = `(() => { const ad = document.createElement('div'); ad.id = 'carbonads'; ad.innerHTML = ${JSON.stringify(
-  mockMarkup
-)}; document.getElementById('_carbonads_js').parentElement.appendChild(ad); })();`;
+// Reproduce cover's injected reset, palette and nested padding. A flat legacy
+// creative would miss both the dark-mode override and the narrow-slot overflow.
+const coverStyles = `
+#carbon-responsive { all:initial; color:inherit; --carbon-padding:1em; --carbon-bg-primary:#fafafa; --carbon-bg-secondary:#ebebeb; --carbon-text-color:#333; display:flex; flex-direction:column; font:14px/1.5 system-ui; gap:1ex; min-inline-size:130px; max-inline-size:400px }
+#carbon-responsive * { all:revert; color:inherit; font:inherit; margin:unset; padding:unset }
+#carbon-responsive .carbon-responsive-wrap { display:flex; flex-wrap:wrap; gap:var(--carbon-padding); padding:var(--carbon-padding); background:var(--carbon-bg-primary); border:1px solid var(--carbon-bg-secondary) }
+#carbon-responsive a, #carbon-responsive a:hover { color:var(--carbon-text-color) }
+#carbon-responsive .carbon-img { flex:0 0 130px }
+#carbon-responsive .carbon-img img[width="130"] { width:130px; height:100px }
+#carbon-responsive .carbon-text { flex-basis:20ch; flex-grow:1 }
+#carbon-responsive .carbon-poweredby { opacity:.5; font-size:.85em; text-align:right }
+`;
+const creativeText =
+  "Developer tools for building, testing, and shipping your next project.";
+function mockCarbon(text = creativeText) {
+  const markup = `<div id="carbon-responsive"><style>${coverStyles}</style><div class="carbon-responsive-wrap"><a class="carbon-img" href="#"><img width="130" height="100" alt="Test creative" src="${testImage}"></a><a class="carbon-text" href="#">${text}</a></div><a class="carbon-poweredby" href="#">ads via Carbon</a></div>`;
+  return `(() => { const ad = document.createElement('div'); ad.id = 'carbonads'; ad.innerHTML = ${JSON.stringify(
+    markup
+  )}; document.getElementById('_carbonads_js').parentElement.appendChild(ad); })();`;
+}
 
 const enabled =
   process.env.NEXT_PUBLIC_ADS_ENABLED === "true" &&
@@ -27,7 +43,7 @@ for (const pro of [false, true]) {
       requests.push(route.request().url());
       await route.fulfill({
         contentType: "application/javascript",
-        body: mockCarbon,
+        body: mockCarbon(),
       });
     });
     if (pro)
@@ -77,7 +93,7 @@ for (const width of [1366, 1920, 1024, 1023, 768, 375, 320]) {
       await page.route("**/carbon.js?**", (route) =>
         route.fulfill({
           contentType: "application/javascript",
-          body: mockCarbon,
+          body: mockCarbon(),
         })
       );
       await page.goto("/");
@@ -90,10 +106,32 @@ for (const width of [1366, 1920, 1024, 1023, 768, 375, 320]) {
       expect(ad!.y).toBeGreaterThanOrEqual(0);
       expect(ad!.x + ad!.width).toBeLessThanOrEqual(width);
       const editor = await page.locator(".JsonViewer").boundingBox();
+      const card = page.locator(".JsonViewer .rounded-xl");
+      const boundary = (await card.boundingBox())!;
+      expect(
+        await page
+          .locator(".carbon-ad")
+          .evaluate((el) => getComputedStyle(el).borderRadius)
+      ).toBe(await card.evaluate((el) => getComputedStyle(el).borderRadius));
+      await expect(page.locator(".carbon-ad")).toHaveCSS("overflow", "visible");
+      const textColor =
+        theme === "dark" ? "rgb(213, 237, 240)" : "rgb(40, 84, 94)";
+      for (const selector of [".carbon-text", ".carbon-poweredby"]) {
+        await expect(page.locator(selector)).toHaveCSS("color", textColor);
+      }
+      await expect(page.locator(".carbon-responsive-wrap")).toHaveCSS(
+        "background-color",
+        theme === "dark" ? "rgb(16, 30, 34)" : "rgb(242, 250, 251)"
+      );
       if (width >= 1024) {
         expect(ad!.y + ad!.height).toBeLessThanOrEqual(768);
-        expect(ad!.x).toBeGreaterThanOrEqual(editor!.x + editor!.width);
+        expect(ad!.x - (boundary.x + boundary.width)).toBeCloseTo(
+          width - ad!.x - ad!.width,
+          1
+        );
       } else {
+        expect(ad!.x).toBeCloseTo(boundary.x, 1);
+        expect(ad!.x + ad!.width).toBeCloseTo(boundary.x + boundary.width, 1);
         expect(ad!.y).toBeGreaterThanOrEqual(editor!.y + editor!.height);
         expect(ad!.y).toBeGreaterThanOrEqual(768);
         expect(ad!.y).toBeLessThan(3 * 768);
@@ -153,3 +191,67 @@ test("blocked Carbon leaves the editor usable without another ad network", async
   await expect(page.locator("#carbonads")).toHaveCount(0);
   await expect(page.locator(".donation-banner")).toHaveCount(0);
 });
+
+for (const width of [320, 375, 768, 1023, 1024, 1366, 1920]) {
+  test(`Carbon long creative grows without cropping at ${width}px`, async ({
+    page,
+  }) => {
+    test.skip(!enabled, "Requires enabled test server");
+    await page.setViewportSize({ width, height: 768 });
+    await page.emulateMedia({ colorScheme: "light" });
+    await page.addInitScript(() => localStorage.setItem("theme", "light"));
+    await page.route("**/carbon.js?**", (route) =>
+      route.fulfill({
+        contentType: "application/javascript",
+        body: mockCarbon(
+          creativeText.repeat(30) + " https://example.test/" + "long".repeat(30)
+        ),
+      })
+    );
+    await page.goto("/");
+    await waitForEditor(page);
+    await expect(page.locator("#carbonads")).toBeVisible();
+    const dimensions = await page.locator(".carbon-ad").evaluate((ad) => {
+      const outer = ad.getBoundingClientRect();
+      return {
+        height: outer.height,
+        elements: [
+          ...ad.querySelectorAll<HTMLElement>(
+            "#carbonads, #carbon-responsive, .carbon-responsive-wrap, .carbon-text, .carbon-img, img, .carbon-poweredby"
+          ),
+        ].map((el) => {
+          const r = el.getBoundingClientRect();
+          return {
+            inside:
+              r.left >= outer.left &&
+              r.right <= outer.right &&
+              r.top >= outer.top &&
+              r.bottom <= outer.bottom,
+            fits:
+              el.scrollHeight <= el.clientHeight + 1 &&
+              el.scrollWidth <= el.clientWidth + 1,
+            overflow: getComputedStyle(el).overflow,
+          };
+        }),
+      };
+    });
+    expect(dimensions.height).toBeGreaterThan(280);
+    for (const element of dimensions.elements) {
+      expect(element.inside).toBe(true);
+      expect(element.fits).toBe(true);
+    }
+    await page.locator(".carbon-poweredby").scrollIntoViewIfNeeded();
+    await expect(page.locator(".carbon-poweredby")).toBeInViewport();
+    // Exercise the app toggle with an opposing OS preference, after cover CSS loads.
+    await page.getByRole("button", { name: /^Theme:/ }).click();
+    await expect(page.locator("html")).toHaveClass(/dark/);
+    await expect(page.locator(".carbon-text")).toHaveCSS(
+      "color",
+      "rgb(213, 237, 240)"
+    );
+    await expect(page.locator(".carbon-poweredby")).toHaveCSS(
+      "color",
+      "rgb(213, 237, 240)"
+    );
+  });
+}
