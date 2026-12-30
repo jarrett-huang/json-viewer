@@ -2,6 +2,9 @@
 
 import JsonViewer from "@/components/json-viewer/JsonViewer";
 import NavBar from "@/components/nav-bar/NavBar";
+import CarbonAd from "@/components/ads/CarbonAd";
+import { isAdsEnabled } from "@/lib/feature-flags";
+import "@/components/ads/CarbonAd.css";
 import DonationBanner from "@/components/donation-banner/DonationBanner";
 import { Suspense, useState } from "react";
 import { ReactNotificationOptions } from "react-notifications-component";
@@ -15,10 +18,13 @@ export default function JsonViewerApp() {
   return (
     <>
       <NavBar createNotification={createNotification} />
-      <DonationBanner />
-      <Suspense fallback={<div className="flex-1" />}>
-        <JsonViewer createNotification={createNotification}></JsonViewer>
-      </Suspense>
+      {!isAdsEnabled() && <DonationBanner />}
+      <div className="editor-workspace">
+        <CarbonAd />
+        <Suspense fallback={<div className="flex-1" />}>
+          <JsonViewer createNotification={createNotification}></JsonViewer>
+        </Suspense>
+      </div>
       <Notification notification={notification}></Notification>
     </>
   );

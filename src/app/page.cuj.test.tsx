@@ -161,3 +161,44 @@ describe('CUJ regression coverage', () => {
     });
   });
 });
+
+describe('Carbon advertising CUJ', () => {
+  const originalEnv = { ...process.env };
+  afterEach(() => {
+    process.env = { ...originalEnv };
+    localStorage.clear();
+  });
+
+  test('default-off keeps the donation banner and never loads Carbon', () => {
+    delete process.env.NEXT_PUBLIC_ADS_ENABLED;
+    render(<App />);
+    expect(screen.getByRole('complementary', { name: 'Support JSON Viewer' })).toBeInTheDocument();
+    expect(document.getElementById('_carbonads_js')).toBeNull();
+  });
+
+  test('enabled with missing credentials hides donation and fails closed', () => {
+    process.env.NEXT_PUBLIC_ADS_ENABLED = 'true';
+    delete process.env.NEXT_PUBLIC_CARBON_ZONE_ID;
+    render(<App />);
+    expect(screen.queryByRole('complementary', { name: 'Support JSON Viewer' })).toBeNull();
+    expect(screen.queryByRole('complementary', { name: 'Advertisement' })).toBeNull();
+    expect(document.getElementById('_carbonads_js')).toBeNull();
+  });
+
+  test('enabled free editor remains usable with one Carbon placement', async () => {
+    process.env.NEXT_PUBLIC_ADS_ENABLED = 'true';
+    process.env.NEXT_PUBLIC_CARBON_ZONE_ID = 'test-only-serve';
+    process.env.NEXT_PUBLIC_CARBON_PLACEMENT = 'test-only-placement';
+    const user = userEvent.setup();
+    render(<App />);
+    const ad = screen.getByRole('complementary', { name: 'Advertisement' });
+    expect(ad.parentElement).toHaveClass('editor-workspace');
+    expect(ad.nextElementSibling).toHaveClass('JsonViewer');
+    await waitFor(() => expect(document.getElementById('_carbonads_js')).not.toBeNull());
+    await user.click(screen.getByRole('button', { name: /^example$/i }));
+    await user.click(screen.getByRole('tab', { name: /^view$/i }));
+    expect(await screen.findByLabelText(/json viewer tree/i)).toBeInTheDocument();
+    expect(screen.queryByRole('complementary', { name: 'Support JSON Viewer' })).toBeNull();
+    expect(document.querySelectorAll('#_carbonads_js')).toHaveLength(1);
+  });
+});

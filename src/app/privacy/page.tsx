@@ -50,6 +50,21 @@ export default function PrivacyPage() {
         </p>
       </section>
       <section>
+        <h2>Advertising</h2>
+        <p>
+          When advertising is enabled, the free editor loads a third-party Carbon
+          Ads script from cdn.carbonads.com to display one advertisement. Carbon
+          and its service providers may receive technical information such as
+          your IP address, browser information, page URL, and ad interactions,
+          and may use cookies or similar technologies. See the{" "}
+          <a href="https://www.carbonads.net/privacy">Carbon Ads Privacy Policy</a>.
+          The ad script runs in the page and can access page content; avoid
+          entering sensitive JSON when using third-party services. We do not
+          explicitly send editor content as ad targeting data. The Carbon script
+          is not loaded for Pro users or when advertising is disabled.
+        </p>
+      </section>
+      <section>
         <h2>Preferences and diagnostics</h2>
         <p>
           Your browser stores your theme preference locally. When error

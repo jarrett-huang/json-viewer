@@ -1,0 +1,77 @@
+.editor-workspace {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  flex-direction: column;
+}
+
+/* Static placement: no overlay, sticky behavior, refresh, clipping, or hiding
+   any Carbon-provided image, text, or attribution. */
+.carbon-ad {
+  flex: 0 0 auto;
+  width: min(100% - 16px, 330px);
+  min-height: 280px;
+  margin: 8px auto;
+  padding: 12px;
+  border: 1px solid #c7e3e8;
+  border-radius: 10px;
+  background: #f2fafb;
+  color: #28545e;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.dark .carbon-ad {
+  border-color: #29434a;
+  background: #101e22;
+  color: #d5edf0;
+}
+
+.carbon-ad-label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 10px;
+}
+
+#carbonads a {
+  color: inherit;
+}
+#carbonads .carbon-img {
+  float: left;
+  margin-right: 12px;
+}
+#carbonads img {
+  display: block;
+  width: 130px;
+  height: 100px;
+}
+#carbonads .carbon-poweredby {
+  display: block;
+  clear: both;
+  padding-top: 8px;
+  font-size: 11px;
+}
+
+@media (min-width: 1024px) {
+  .editor-workspace:has(.carbon-ad) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 180px;
+    align-items: stretch;
+  }
+  .editor-workspace:has(.carbon-ad) > .JsonViewer {
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+  }
+  .carbon-ad {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
+    width: 164px;
+    min-height: 280px;
+  }
+  #carbonads .carbon-img {
+    float: none;
+    margin: 0 0 8px;
+  }
+}
