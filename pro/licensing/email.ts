@@ -12,7 +12,7 @@ function escapeHtml(value: string): string {
 }
 
 export function licenseEmailText(key: string): string {
-  return `Thank you for choosing JSON Viewer PRO. Keep this key safe:\n\n${key}\n\nActivate it at https://jsonviewer.io/pro`;
+  return `Thank you for choosing JSON Viewer PRO. Activate your license for ad-free JSON Viewer. Keep this key safe:\n\n${key}\n\nActivate it at https://jsonviewer.io/pro`;
 }
 
 export function licenseEmailHtml(key: string): string {
@@ -37,7 +37,7 @@ export function licenseEmailHtml(key: string): string {
           <tr>
             <td style="padding: 0 24px 32px;">
               <h1 style="margin: 0 0 12px; font-size: 26px; line-height: 1.3; font-weight: 700;">Your license key is ready</h1>
-              <p style="margin: 0 0 24px; font-size: 16px; line-height: 1.6;">Thank you for choosing JSON Viewer PRO.</p>
+              <p style="margin: 0 0 24px; font-size: 16px; line-height: 1.6;">Thank you for choosing JSON Viewer PRO. Activate your license for ad-free JSON Viewer.</p>
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width: 100%; table-layout: fixed;">
                 <tr>
                   <td style="padding: 16px; background-color: #f5f5f5; border: 1px solid #e1e1e1; border-radius: 6px; font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New', monospace; font-size: 14px; line-height: 1.6; word-break: break-all; overflow-wrap: anywhere;">${escapeHtml(key)}</td>

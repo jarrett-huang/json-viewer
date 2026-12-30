@@ -6,6 +6,17 @@ import { STRIPE_PRICE_ID, STRIPE_PRODUCT_ID } from "@/lib/pro-config";
 import { mintLicense } from "./keys";
 import { isLicenseKeyRevoked } from "./revocation";
 import { licenseEmailHtml, licenseEmailText } from "./email";
+// Read at request time so each deployment can select its Stripe catalog.
+export function getStripeCatalog() {
+  const priceId = process.env.STRIPE_PRICE_ID?.trim();
+  const productId = process.env.STRIPE_PRODUCT_ID?.trim();
+  if (process.env.NODE_ENV === "production" && (!priceId || !productId))
+    return null;
+  return {
+    priceId: priceId || STRIPE_PRICE_ID,
+    productId: productId || STRIPE_PRODUCT_ID,
+  };
+}
 export function getStripe() {
   return process.env.STRIPE_SECRET_KEY
     ? new Stripe(process.env.STRIPE_SECRET_KEY, {
@@ -14,6 +25,8 @@ export function getStripe() {
     : null;
 }
 export async function paidLicense(stripe: Stripe, sessionId: string) {
+  const catalog = getStripeCatalog();
+  if (!catalog) throw new Error("stripe_catalog_not_configured");
   const session = await stripe.checkout.sessions.retrieve(sessionId, {
     expand: ["line_items.data.price"],
   });
@@ -26,8 +39,8 @@ export async function paidLicense(stripe: Stripe, sessionId: string) {
     session.mode !== "payment" ||
     items?.length !== 1 ||
     items[0].quantity !== 1 ||
-    price?.id !== STRIPE_PRICE_ID ||
-    product !== STRIPE_PRODUCT_ID ||
+    price?.id !== catalog.priceId ||
+    product !== catalog.productId ||
     !session.customer_details?.email
   )
     return null;
@@ -48,9 +61,8 @@ export async function fulfill(
     return;
   }
   if (!process.env.RESEND_API_KEY) {
-    console.info("[stripe] license_email_not_configured");
-    if (recovery) throw new Error("email_delivery_failed");
-    return;
+    console.warn("[stripe] license_email_not_configured");
+    throw new Error("email_delivery_failed");
   }
   const result = await new Resend(process.env.RESEND_API_KEY).emails.send(
     {

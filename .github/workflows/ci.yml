@@ -35,6 +35,14 @@ jobs:
       - name: CUJ E2E smoke test (Chromium/Firefox/WebKit)
         run: npm run test:e2e
 
+      - name: Carbon ads and saved Pro suppression (ads enabled)
+        run: npm run test:e2e -- e2e/carbon-ads.spec.ts
+        env:
+          NEXT_PUBLIC_PRO_ENABLED: "false"
+          NEXT_PUBLIC_ADS_ENABLED: "true"
+          NEXT_PUBLIC_CARBON_ZONE_ID: "CWBIC5QE"
+          NEXT_PUBLIC_CARBON_PLACEMENT: "jsonviewerio"
+
       - name: Full test suite
         run: npm run test:ci
 

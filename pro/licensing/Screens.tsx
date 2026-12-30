@@ -62,7 +62,7 @@ export function LicenseScreen() {
         </p>
       ) : (
         <p className="text-slate-600 dark:text-neutral-400">
-          A one-time license for the next set of JSON Viewer tools.
+          A one-time license for ad-free JSON Viewer.
         </p>
       )}
       {isPro ? (
@@ -87,7 +87,11 @@ export function LicenseScreen() {
           What’s included
         </h2>
         <p className="text-slate-600 dark:text-neutral-400">
-          Coming soon. Your license unlocks these tools as they roll out:
+          Ad-free access is available now. Activate your license on this browser
+          to remove ads. Existing JSON tools stay free.
+        </p>
+        <p className="text-slate-600 dark:text-neutral-400">
+          Future tools are included when they ship. These are not available yet:
         </p>
         <ul className="list-disc space-y-[4px] pl-[20px] text-slate-600 dark:text-neutral-400">
           <li>JSON diff &amp; compare</li>
@@ -263,7 +267,7 @@ export function ThankYouScreen({
           >
             {copied ? "Copied" : "Copy license key"}
           </button>
-          <p>Keep this key safe.</p>
+          <p>Activate your license for ad-free JSON Viewer. Keep this key safe.</p>
           <p>
             {completion.emailSent
               ? "Your license key email has been sent."
@@ -272,8 +276,8 @@ export function ThankYouScreen({
         </>
       ) : (
         <p>
-          Purchase confirmation is not connected yet. After purchasing, find
-          your purchase details in your Stripe receipt email.
+          We could not confirm an active license for this purchase. Try again
+          later or contact support@jsonviewer.io with your Stripe receipt.
         </p>
       )}
       <Link href="/pro" className="underline">

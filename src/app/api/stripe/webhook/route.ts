@@ -58,7 +58,7 @@ export async function POST(request: Request) {
     console.warn("[stripe] fulfillment_unavailable");
     return NextResponse.json(
       { error: "fulfillment_unavailable" },
-      { status: 502 }
+      { status: 500 }
     );
   }
 }

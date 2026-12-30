@@ -4,11 +4,16 @@ import { getStripe } from "../../../../../pro/licensing/stripe";
 
 jest.mock("../../../../../pro/licensing/stripe", () => ({
   getStripe: jest.fn(),
+  getStripeCatalog: () => ({ priceId: "price_fixture", productId: "prod_fixture" }),
+}));
+jest.mock("../../../../../pro/licensing/revocation", () => ({
+  isRevocationConfigured: () => true,
 }));
 const originalEnv = { ...process.env };
 const create = jest.fn();
 beforeEach(() => {
   process.env.LICENSE_KEY_SECRET = "test-secret";
+  process.env.RESEND_API_KEY = "re_fixture";
   jest.mocked(getStripe).mockReturnValue({
     checkout: { sessions: { create } },
   } as unknown as NonNullable<ReturnType<typeof getStripe>>);

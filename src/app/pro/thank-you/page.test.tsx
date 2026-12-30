@@ -4,11 +4,18 @@ jest.mock("../../../../pro/licensing/stripe", () => ({
   getStripe: jest.fn(),
   paidLicense: jest.fn(),
 }));
+jest.mock("../../../../pro/licensing/revocation", () => ({
+  isLicenseKeyRevoked: jest.fn(),
+  isRevocationConfigured: jest.fn(),
+}));
+import { isLicenseKeyRevoked, isRevocationConfigured } from "../../../../pro/licensing/revocation";
 import Page from "./page";
 import { getStripe, paidLicense } from "../../../../pro/licensing/stripe";
 const originalEnv = { ...process.env };
 beforeEach(() => {
   jest.clearAllMocks();
+  jest.mocked(isLicenseKeyRevoked).mockReset().mockResolvedValue(false);
+  jest.mocked(isRevocationConfigured).mockReturnValue(true);
   process.env.LICENSE_KEY_SECRET = "fixture";
   (getStripe as jest.Mock).mockReturnValue({});
 });
@@ -50,4 +57,22 @@ it("rejects arbitrary query values without contacting Stripe", async () => {
   });
   expect(result.props.completion).toBeUndefined();
   expect(paidLicense).not.toHaveBeenCalled();
+});
+
+it("withholds a refunded purchase key", async () => {
+  jest.mocked(paidLicense).mockResolvedValue({ key: "revoked-key", email: "buyer@example.com" });
+  jest.mocked(isLicenseKeyRevoked).mockResolvedValue(true);
+  const result = await Page({ searchParams: Promise.resolve({ session_id: "cs_refunded" }) });
+  expect(isLicenseKeyRevoked).toHaveBeenCalledWith("revoked-key");
+  expect(result.props.completion).toBeUndefined();
+});
+it.each(["missing", "unavailable"])("withholds keys when revocation storage is %s", async (state) => {
+  jest.spyOn(console, "warn").mockImplementation(() => {});
+  jest.mocked(paidLicense).mockResolvedValue({ key: "verified-key", email: "buyer@example.com" });
+  if (state === "missing") jest.mocked(isRevocationConfigured).mockReturnValue(false);
+  else jest.mocked(isLicenseKeyRevoked).mockRejectedValue(new Error("private"));
+  const result = await Page({ searchParams: Promise.resolve({ session_id: "cs_test_purchase" }) });
+  expect(result.props.completion).toBeUndefined();
+  expect(console.warn).toHaveBeenCalledWith("[stripe] confirmation_unavailable");
+  jest.restoreAllMocks();
 });
