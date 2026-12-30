@@ -6,8 +6,7 @@
 }
 
 @media (max-width: 1023px) {
-  /* Keep the viewport's remaining height for Monaco. The second row overflows
-     the fixed-height app shell into the document's normal vertical scroll. */
+  /* Preserve the full-height editor; the ad continues in document scroll. */
   .editor-workspace:has(.carbon-ad) {
     display: grid;
     grid-template-rows: 100% auto;
@@ -17,29 +16,33 @@
   }
 }
 
-/* Static placement: no overlay, sticky behavior, refresh, clipping, or hiding
-   any Carbon-provided image, text, or attribution. */
+/* Static, unclipped placement. Long creatives grow the row rather than hide
+   any image, copy, or attribution. Keep a quieter palette than the editor. */
 .carbon-ad {
+  --ad-background: #f4f6f6;
+  --ad-border: #dce2e2;
+  --ad-text: #59666b;
+  display: flex;
   flex: 0 0 auto;
+  flex-direction: column;
   align-self: start;
-  /* Match JsonViewer px-2 and its rounded-xl editor card. */
   width: calc(100% - 1rem);
   min-height: 280px;
   margin: 0.5rem;
-  padding: 12px;
-  border: 1px solid #c7e3e8;
-  border-radius: 0.75rem;
+  padding: 8px 12px 20px;
+  border: 1px solid var(--ad-border);
+  border-radius: 12px;
   overflow: visible;
-  background: #f2fafb;
-  color: #28545e;
+  background: var(--ad-background);
+  color: var(--ad-text);
   font-size: 13px;
   line-height: 1.5;
 }
 
 .dark .carbon-ad {
-  border-color: #29434a;
-  background: #101e22;
-  color: #d5edf0;
+  --ad-background: #202929;
+  --ad-border: #364141;
+  --ad-text: #adbaba;
 }
 
 .carbon-ad-label {
@@ -48,65 +51,15 @@
   font-size: 10px;
 }
 
-#carbonads a {
-  color: inherit;
-}
-#carbonads .carbon-img {
-  float: left;
-  margin-right: 12px;
-}
-#carbonads img {
-  display: block;
-  width: 130px;
-  height: 100px;
-}
-#carbonads .carbon-poweredby {
-  display: block;
-  clear: both;
-  padding-top: 8px;
-  font-size: 11px;
-}
-
-@media (min-width: 1024px) {
-  .editor-workspace:has(.carbon-ad) {
-    display: grid;
-    /* The editor already supplies the inner half-rem on its right edge. */
-    grid-template-columns: minmax(0, 1fr) calc(164px + 0.5rem);
-    align-items: stretch;
-  }
-  .editor-workspace:has(.carbon-ad) > .JsonViewer {
-    grid-column: 1;
-    grid-row: 1;
-    min-width: 0;
-  }
-  .carbon-ad {
-    grid-column: 2;
-    grid-row: 1;
-    width: 164px;
-    margin-left: 0;
-    min-height: 280px;
-  }
-  #carbonads .carbon-img {
-    float: none;
-    margin: 0 0 8px;
-  }
-}
-
-/* Cover injects a reset and its own palette after this stylesheet. Scope these
-   overrides more specifically so the app toggle wins in either OS theme. Keep
-   the creative in normal flow; long copy must grow the slot rather than clip. */
-.carbon-ad {
-  --ad-background: #f2fafb;
-  --ad-border: #c7e3e8;
-  --ad-text: #28545e;
-}
-.dark .carbon-ad {
-  --ad-background: #101e22;
-  --ad-border: #29434a;
-  --ad-text: #d5edf0;
-}
+/* Cover injects its reset after the app stylesheet. The extra specificity
+   keeps sizing and the app theme in control, including with an opposing OS theme. */
+.carbon-ad > div,
 .carbon-ad #carbonads,
 .carbon-ad #carbon-responsive {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  width: 100%;
   height: auto;
   max-height: none;
   min-inline-size: 0;
@@ -119,9 +72,16 @@
   --carbon-bg-secondary: var(--ad-border);
   --carbon-text-color: var(--ad-text);
   --carbon-padding: 0px;
+  gap: 8px;
 }
 .carbon-ad #carbonads .carbon-responsive-wrap {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 8px;
   box-sizing: border-box;
+  width: 100%;
   min-width: 0;
   height: auto;
   max-height: none;
@@ -134,7 +94,15 @@
 .carbon-ad #carbonads a:hover {
   color: var(--ad-text);
 }
+.carbon-ad #carbonads .carbon-img {
+  display: block;
+  flex: 0 0 auto;
+  float: none;
+  width: 100%;
+  margin: 0;
+}
 .carbon-ad #carbonads .carbon-text {
+  flex: 1 0 auto;
   min-width: 0;
   height: auto;
   max-height: none;
@@ -142,11 +110,50 @@
   overflow-wrap: anywhere;
   white-space: normal;
 }
-.carbon-ad #carbonads img {
-  max-width: 100%;
+.carbon-ad #carbonads .carbon-img img,
+.carbon-ad #carbonads .carbon-img img[width] {
+  display: block;
+  width: 100%;
+  max-width: none;
   height: auto;
 }
 .carbon-ad #carbonads .carbon-poweredby {
+  display: block;
+  flex: 0 0 auto;
+  margin-top: auto;
   opacity: 1;
+  font-size: 11px;
   overflow-wrap: anywhere;
+}
+
+@media (min-width: 1024px) {
+  .editor-workspace:has(.carbon-ad) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 164px;
+    grid-template-rows: auto minmax(min-content, 1fr);
+    column-gap: 8px;
+    padding: 0 8px 8px;
+  }
+  /* Expose the toolbar and input card to the shared grid without changing
+     their DOM or the ad-free layout. Toolbar spans both columns. */
+  .editor-workspace:has(.carbon-ad) > .JsonViewer {
+    display: contents;
+  }
+  .editor-workspace:has(.carbon-ad) .view-switcher {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  .editor-workspace:has(.carbon-ad) .JsonViewer > .rounded-xl {
+    grid-column: 1;
+    grid-row: 2;
+    min-width: 0;
+    min-height: 280px;
+  }
+  .carbon-ad {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: stretch;
+    width: 164px;
+    margin: 0;
+  }
 }

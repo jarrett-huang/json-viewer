@@ -112,18 +112,76 @@ for (const width of [1366, 1920, 1024, 1023, 768, 375, 320]) {
         await page
           .locator(".carbon-ad")
           .evaluate((el) => getComputedStyle(el).borderRadius)
-      ).toBe(await card.evaluate((el) => getComputedStyle(el).borderRadius));
+      ).toBe("12px");
       await expect(page.locator(".carbon-ad")).toHaveCSS("overflow", "visible");
       const textColor =
-        theme === "dark" ? "rgb(213, 237, 240)" : "rgb(40, 84, 94)";
+        theme === "dark" ? "rgb(173, 186, 186)" : "rgb(89, 102, 107)";
       for (const selector of [".carbon-text", ".carbon-poweredby"]) {
         await expect(page.locator(selector)).toHaveCSS("color", textColor);
       }
       await expect(page.locator(".carbon-responsive-wrap")).toHaveCSS(
         "background-color",
-        theme === "dark" ? "rgb(16, 30, 34)" : "rgb(242, 250, 251)"
+        theme === "dark" ? "rgb(32, 41, 41)" : "rgb(244, 246, 246)"
       );
+      const fill = await page.locator(".carbon-ad").evaluate((el) => {
+        const style = getComputedStyle(el);
+        const rect = el.getBoundingClientRect();
+        const image = el.querySelector("img")!;
+        const imageRect = image.getBoundingClientRect();
+        const attribution = el
+          .querySelector(".carbon-poweredby")!
+          .getBoundingClientRect();
+        return {
+          top: parseFloat(style.paddingTop),
+          bottom: parseFloat(style.paddingBottom),
+          contentWidth:
+            rect.width -
+            parseFloat(style.borderLeftWidth) -
+            parseFloat(style.borderRightWidth) -
+            parseFloat(style.paddingLeft) -
+            parseFloat(style.paddingRight),
+          imageWidth: imageRect.width,
+          aspect: imageRect.width / imageRect.height,
+          attributionBottom:
+            rect.bottom -
+            attribution.bottom -
+            parseFloat(style.borderBottomWidth),
+          horizontalOverflow: document.documentElement.scrollWidth > innerWidth,
+        };
+      });
+      expect(fill.top).toBeLessThan(fill.bottom);
+      expect(fill.imageWidth).toBeCloseTo(fill.contentWidth, 1);
+      expect(fill.aspect).toBeCloseTo(1.3, 2);
+      expect(fill.attributionBottom).toBeCloseTo(fill.bottom, 1);
+      expect(fill.horizontalOverflow).toBe(false);
+      const contrast = await page.locator(".carbon-ad").evaluate((el) => {
+        const luminance = (color: string) => {
+          const channels = color
+            .match(/\d+/g)!
+            .slice(0, 3)
+            .map(Number)
+            .map((n) => {
+              const c = n / 255;
+              return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+            });
+          return (
+            channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722
+          );
+        };
+        const style = getComputedStyle(el);
+        const values = [
+          luminance(style.color),
+          luminance(style.backgroundColor),
+        ];
+        return (Math.max(...values) + 0.05) / (Math.min(...values) + 0.05);
+      });
+      expect(contrast).toBeGreaterThanOrEqual(4.5);
       if (width >= 1024) {
+        expect(ad!.y).toBeCloseTo(boundary.y, 1);
+        expect(ad!.height).toBeCloseTo(boundary.height, 1);
+        const toolbar = (await page.locator(".view-switcher").boundingBox())!;
+        expect(toolbar.x).toBeCloseTo(boundary.x, 1);
+        expect(toolbar.x + toolbar.width).toBeCloseTo(ad!.x + ad!.width, 1);
         expect(ad!.y + ad!.height).toBeLessThanOrEqual(768);
         expect(ad!.x - (boundary.x + boundary.width)).toBeCloseTo(
           width - ad!.x - ad!.width,
@@ -236,6 +294,12 @@ for (const width of [320, 375, 768, 1023, 1024, 1366, 1920]) {
       };
     });
     expect(dimensions.height).toBeGreaterThan(280);
+    if (width >= 1024) {
+      const card = (await page
+        .locator(".JsonViewer .rounded-xl")
+        .boundingBox())!;
+      expect(dimensions.height).toBeCloseTo(card.height, 1);
+    }
     for (const element of dimensions.elements) {
       expect(element.inside).toBe(true);
       expect(element.fits).toBe(true);
@@ -247,11 +311,11 @@ for (const width of [320, 375, 768, 1023, 1024, 1366, 1920]) {
     await expect(page.locator("html")).toHaveClass(/dark/);
     await expect(page.locator(".carbon-text")).toHaveCSS(
       "color",
-      "rgb(213, 237, 240)"
+      "rgb(173, 186, 186)"
     );
     await expect(page.locator(".carbon-poweredby")).toHaveCSS(
       "color",
-      "rgb(213, 237, 240)"
+      "rgb(173, 186, 186)"
     );
   });
 }
