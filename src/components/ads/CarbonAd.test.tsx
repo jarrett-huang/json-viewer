@@ -75,6 +75,7 @@ test("free tier inserts one async tag in the slot, including Strict Mode and rer
   expect(url.origin).toBe("https://cdn.carbonads.com");
   expect(url.searchParams.get("serve")).toBe("test-only-serve");
   expect(url.searchParams.get("placement")).toBe("test-only-placement");
+  expect(url.searchParams.get("format")).toBe("cover");
   rerender(
     <StrictMode>
       <CarbonAd />

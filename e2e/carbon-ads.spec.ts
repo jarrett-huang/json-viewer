@@ -48,6 +48,7 @@ for (const pro of [false, true]) {
     if (enabled && !pro) {
       await expect(page.locator("#carbonads")).toBeVisible();
       expect(requests).toHaveLength(1);
+      expect(new URL(requests[0]).searchParams.get("format")).toBe("cover");
     } else {
       // Wait for editor hydration before asserting absence of deferred scripts.
       await page.getByRole("button", { name: /^example$/i }).click();
@@ -83,6 +84,7 @@ for (const width of [1366, 1920, 768, 375, 320]) {
       await expect(page.locator("#carbonads")).toBeVisible();
       const ad = await page.locator(".carbon-ad").boundingBox();
       expect(ad).not.toBeNull();
+      expect(ad!.height).toBeGreaterThanOrEqual(280);
       expect(ad!.y).toBeGreaterThanOrEqual(0);
       expect(ad!.y + ad!.height).toBeLessThanOrEqual(768);
       expect(ad!.x + ad!.width).toBeLessThanOrEqual(width);

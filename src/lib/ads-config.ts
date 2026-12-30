@@ -7,5 +7,6 @@ export function getCarbonScriptUrl(): string | null {
   return `https://cdn.carbonads.com/carbon.js?${new URLSearchParams({
     serve,
     placement,
+    format: "cover",
   })}`;
 }

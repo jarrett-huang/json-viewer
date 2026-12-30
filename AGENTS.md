@@ -76,18 +76,19 @@ e2e/                             Playwright end-to-end coverage
 
 ## Implementation Notes
 
-- Carbon Ads is off unless `NEXT_PUBLIC_ADS_ENABLED=true`. Leave all deployment
-  flags unchanged until launch is requested. Application submitted Dec 26, 2026;
-  approval and dashboard tag are pending. PR #84 (EthicalAds) is not used or merged.
-- After approval, copy the dashboard tag's `serve` value into
+- Carbon Ads was approved Dec 30, 2026 by Roger Byrne for the jsonviewer.io cover
+  zone (15390). Production enables ads; other environments default off.
+  PR #84 (EthicalAds) is not used or merged.
+- Copy the dashboard tag's `serve` value into
   `NEXT_PUBLIC_CARBON_ZONE_ID` (the name refers to the serve code, not a numeric
   legacy `zoneid`) and its `placement` value into `NEXT_PUBLIC_CARBON_PLACEMENT`.
   Both default to absent; either missing means no slot and no network request.
-  Verify the supplied tag/format with Carbon before enabling; this implementation
-  uses the classic image/text unit. If Carbon assigns a different format or extra
-  tag parameters, update the integration to match the approved tag first.
+  The approved tag uses `serve=CWBIC5QE&placement=jsonviewerio&format=cover`.
+  Keep `format=cover` and reserve at least 280px for the container at all widths.
 - `NEXT_PUBLIC_*` values are build-time settings: rebuild/redeploy after changing
   them. Roll back by setting `NEXT_PUBLIC_ADS_ENABLED=false` and redeploying.
+  Production public values are also recorded in `wrangler.jsonc`; pass them in
+  the build environment when running the production OpenNext build.
 - The one static Carbon unit sits at the top right beside the editor at desktop
   widths >=1024px, preserving editor height and leaving its controls unobstructed.
   On narrower screens it sits just above the editor. No sticky behavior, refresh,
