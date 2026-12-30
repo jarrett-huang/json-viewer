@@ -13,12 +13,16 @@ export default defineConfig({
     baseURL: previewBaseURL || "http://127.0.0.1:3000",
     trace: "on-first-retry",
   },
-  webServer: previewBaseURL ? undefined : {
-    command: "npm run dev -- --port 3000",
-    url: "http://127.0.0.1:3000",
-    reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
-  },
+  webServer: previewBaseURL
+    ? undefined
+    : {
+        command: process.env.PLAYWRIGHT_PRODUCTION
+          ? "npm run start -- --port 3000"
+          : "npm run dev -- --port 3000",
+        url: "http://127.0.0.1:3000",
+        reuseExistingServer: !process.env.CI,
+        timeout: 120_000,
+      },
   projects: [
     {
       name: "chromium",

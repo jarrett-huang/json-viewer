@@ -187,3 +187,18 @@ Pushing a `vX.Y.Z` tag triggers `.github/workflows/release.yml`, which validates
 ## React 19 Compatibility
 
 - `patches/react-notifications+1.7.4.patch` supplies DOM refs to notification transitions because React 19 removed `findDOMNode`. `npm ci` applies it through `postinstall`; retain the patch until the dependency supports React 19. Browser coverage verifies notification display and dismissal.
+
+## PWA
+
+- `npm run build` generates `public/sw.js` from `scripts/service-worker.js` and
+  the build's static asset list. OpenNext uses that same build command. Do not
+  commit the generated worker or register it in development.
+- Cache only the clean root shell and the build-generated static allowlist.
+  Never cache API, Carbon, Stripe, third-party requests, or shared JSON URLs.
+- Each build gets a new worker/cache identity. Installation calls `skipWaiting`
+  and activation calls `clients.claim`; one prior cache remains for open tabs.
+  Do not force reload on activation because that would discard editor contents.
+- Install suggestions require `beforeinstallprompt`; dismissal is remembered.
+- CI runs production PWA offline coverage after the build. Locally, use
+  `PLAYWRIGHT_PRODUCTION=true npm run test:e2e -- e2e/pwa.spec.ts --project=chromium`
+  with a production server, or let Playwright start one on its default port.

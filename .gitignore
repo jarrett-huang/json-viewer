@@ -51,3 +51,6 @@ yarn.lock
 .wrangler/
 .dev.vars*
 cloudflare-env.d.ts
+
+# Deployment-specific PWA worker (generated after next build)
+/public/sw.js

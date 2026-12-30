@@ -49,6 +49,11 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Production PWA offline smoke test
+        run: npm run test:e2e -- e2e/pwa.spec.ts --project=chromium
+        env:
+          PLAYWRIGHT_PRODUCTION: "true"
+
       - name: Performance benchmark smoke test
         run: |
           npm run start -- --port 3000 > /tmp/json-viewer.log 2>&1 &

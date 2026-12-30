@@ -2,6 +2,7 @@ import "./globals.css";
 import type { Metadata, Viewport } from "next";
 import { Ubuntu } from "next/font/google";
 import { Analytics } from "@vercel/analytics/react";
+import Pwa from "@/components/pwa/Pwa";
 import ThemeProvider from "@/components/theme/ThemeProvider";
 
 const ubuntu = Ubuntu({
@@ -41,9 +42,12 @@ export const metadata: Metadata = {
       { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
       { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
     ],
-    other: [{ rel: "mask-icon", url: "/safari-pinned-tab.svg", color: "#04313a" }],
+    other: [
+      { rel: "mask-icon", url: "/safari-pinned-tab.svg", color: "#04313a" },
+    ],
   },
   manifest: "/site.webmanifest",
+  appleWebApp: { capable: true, title: siteName, statusBarStyle: "default" },
   openGraph: {
     type: "website",
     url: siteUrl,
@@ -85,6 +89,7 @@ export default function RootLayout({
       <body className={fontsCssClass}>
         <ThemeProvider>
           {children}
+          <Pwa />
           {process.env.VERCEL === "1" && <Analytics />}
         </ThemeProvider>
       </body>
