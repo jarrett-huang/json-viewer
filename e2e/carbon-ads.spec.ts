@@ -62,7 +62,7 @@ for (const pro of [false, true]) {
   });
 }
 
-for (const width of [1366, 1920, 768, 375, 320]) {
+for (const width of [1366, 1920, 1024, 1023, 768, 375, 320]) {
   for (const theme of ["light", "dark"]) {
     test(`Carbon placement ${width}px ${theme}`, async ({ page }, testInfo) => {
       test.skip(
@@ -81,17 +81,53 @@ for (const width of [1366, 1920, 768, 375, 320]) {
         })
       );
       await page.goto("/");
+      await waitForEditor(page);
       await expect(page.locator("#carbonads")).toBeVisible();
+      await expect(page.locator(".donation-banner")).toHaveCount(0);
       const ad = await page.locator(".carbon-ad").boundingBox();
       expect(ad).not.toBeNull();
       expect(ad!.height).toBeGreaterThanOrEqual(280);
       expect(ad!.y).toBeGreaterThanOrEqual(0);
-      expect(ad!.y + ad!.height).toBeLessThanOrEqual(768);
       expect(ad!.x + ad!.width).toBeLessThanOrEqual(width);
       const editor = await page.locator(".JsonViewer").boundingBox();
-      if (width >= 1024)
+      if (width >= 1024) {
+        expect(ad!.y + ad!.height).toBeLessThanOrEqual(768);
         expect(ad!.x).toBeGreaterThanOrEqual(editor!.x + editor!.width);
-      else expect(ad!.y + ad!.height).toBeLessThanOrEqual(editor!.y);
+      } else {
+        expect(ad!.y).toBeGreaterThanOrEqual(editor!.y + editor!.height);
+        expect(ad!.y).toBeGreaterThanOrEqual(768);
+        expect(ad!.y).toBeLessThan(3 * 768);
+        expect(editor!.y + editor!.height).toBeCloseTo(768, 0);
+        if (width === 375 && theme === "light") {
+          await page.screenshot({ path: "/tmp/carbon-mobile-top.png" });
+        }
+        await page.locator(".carbon-poweredby").scrollIntoViewIfNeeded();
+        await expect(page.locator(".carbon-poweredby")).toBeVisible();
+        await expect(page.locator(".carbon-poweredby")).toBeInViewport();
+        if (width === 375 && theme === "light") {
+          await page.screenshot({ path: "/tmp/carbon-mobile-scrolled.png" });
+        }
+        // Saved Pro removes the ad without changing the editor's viewport size.
+        await page.evaluate(() => {
+          localStorage.setItem(
+            "jsonviewer.pro.license.v1",
+            JSON.stringify({
+              key: "test-license",
+              valid: true,
+              checkedAt: Date.now(),
+            })
+          );
+        });
+        await page.reload();
+        await waitForEditor(page);
+        await expect(page.locator(".carbon-ad")).toHaveCount(0);
+        const withoutAd = await page.locator(".JsonViewer").boundingBox();
+        expect(editor!.height).toBeCloseTo(withoutAd!.height, 0);
+        expect(
+          await page.evaluate(() => document.documentElement.scrollHeight)
+        ).toBe(768);
+        return;
+      }
       await expect(page.locator(".carbon-poweredby")).toBeVisible();
       await expect(page.locator(".donation-banner")).toHaveCount(0);
       if (width === 1366 && theme === "light") {
