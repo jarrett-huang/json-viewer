@@ -9,7 +9,11 @@
   /* Preserve the full-height editor; the ad continues in document scroll. */
   .editor-workspace:has(.carbon-ad) {
     display: grid;
-    grid-template-rows: 100% auto;
+    /* The ad already has a .5rem bottom margin; complete a 24px gutter. */
+    grid-template-rows: 100% auto calc(24px - 0.5rem);
+  }
+  .editor-workspace:has(.carbon-ad)::after {
+    content: "";
   }
   .editor-workspace:has(.carbon-ad) > .JsonViewer {
     min-height: 0;
@@ -19,8 +23,8 @@
 /* Static, unclipped placement. Long creatives grow the row rather than hide
    any image, copy, or attribution. Keep a quieter palette than the editor. */
 .carbon-ad {
-  --ad-background: #f4f6f6;
-  --ad-border: #dce2e2;
+  --ad-background: #fcfcfc;
+  --ad-border: #e8ecec;
   --ad-text: #59666b;
   display: flex;
   flex: 0 0 auto;
@@ -40,8 +44,8 @@
 }
 
 .dark .carbon-ad {
-  --ad-background: #202929;
-  --ad-border: #364141;
+  --ad-background: #141a1a;
+  --ad-border: #293333;
   --ad-text: #adbaba;
 }
 
@@ -126,6 +130,20 @@
   overflow-wrap: anywhere;
 }
 
+@media (max-width: 1023px) {
+  .carbon-ad #carbonads .carbon-responsive-wrap {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+  .carbon-ad #carbonads .carbon-img {
+    flex: 0 0 130px;
+    width: 130px;
+  }
+  .carbon-ad #carbonads .carbon-text {
+    flex: 1 1 0;
+  }
+}
+
 @media (min-width: 1024px) {
   .editor-workspace:has(.carbon-ad) {
     display: grid;
@@ -152,7 +170,8 @@
   .carbon-ad {
     grid-column: 2;
     grid-row: 2;
-    align-self: stretch;
+    align-self: start;
+    min-height: 380px;
     width: 164px;
     margin: 0;
   }
