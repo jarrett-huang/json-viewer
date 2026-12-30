@@ -121,7 +121,11 @@ for (const width of [1366, 1920, 1024, 1023, 768, 375, 320]) {
       }
       await expect(page.locator(".carbon-responsive-wrap")).toHaveCSS(
         "background-color",
-        theme === "dark" ? "rgb(32, 41, 41)" : "rgb(244, 246, 246)"
+        theme === "dark" ? "rgb(20, 26, 26)" : "rgb(252, 252, 252)"
+      );
+      await expect(page.locator(".carbon-ad")).toHaveCSS(
+        "border-color",
+        theme === "dark" ? "rgb(41, 51, 51)" : "rgb(232, 236, 236)"
       );
       const fill = await page.locator(".carbon-ad").evaluate((el) => {
         const style = getComputedStyle(el);
@@ -150,7 +154,10 @@ for (const width of [1366, 1920, 1024, 1023, 768, 375, 320]) {
         };
       });
       expect(fill.top).toBeLessThan(fill.bottom);
-      expect(fill.imageWidth).toBeCloseTo(fill.contentWidth, 1);
+      expect(fill.imageWidth).toBeCloseTo(
+        width >= 1024 ? fill.contentWidth : 130,
+        1
+      );
       expect(fill.aspect).toBeCloseTo(1.3, 2);
       expect(fill.attributionBottom).toBeCloseTo(fill.bottom, 1);
       expect(fill.horizontalOverflow).toBe(false);
@@ -178,7 +185,8 @@ for (const width of [1366, 1920, 1024, 1023, 768, 375, 320]) {
       expect(contrast).toBeGreaterThanOrEqual(4.5);
       if (width >= 1024) {
         expect(ad!.y).toBeCloseTo(boundary.y, 1);
-        expect(ad!.height).toBeCloseTo(boundary.height, 1);
+        expect(ad!.height).toBeCloseTo(380, 1);
+        expect(ad!.height).toBeLessThan(boundary.height);
         const toolbar = (await page.locator(".view-switcher").boundingBox())!;
         expect(toolbar.x).toBeCloseTo(boundary.x, 1);
         expect(toolbar.x + toolbar.width).toBeCloseTo(ad!.x + ad!.width, 1);
@@ -188,6 +196,11 @@ for (const width of [1366, 1920, 1024, 1023, 768, 375, 320]) {
           1
         );
       } else {
+        expect(ad!.height).toBeCloseTo(280, 1);
+        const image = (await page.locator(".carbon-img").boundingBox())!;
+        const text = (await page.locator(".carbon-text").boundingBox())!;
+        expect(text.y).toBeCloseTo(image.y, 1);
+        expect(text.x).toBeGreaterThanOrEqual(image.x + image.width);
         expect(ad!.x).toBeCloseTo(boundary.x, 1);
         expect(ad!.x + ad!.width).toBeCloseTo(boundary.x + boundary.width, 1);
         expect(ad!.y).toBeGreaterThanOrEqual(editor!.y + editor!.height);
@@ -197,7 +210,15 @@ for (const width of [1366, 1920, 1024, 1023, 768, 375, 320]) {
         if (width === 375 && theme === "light") {
           await page.screenshot({ path: "/tmp/carbon-mobile-top.png" });
         }
-        await page.locator(".carbon-poweredby").scrollIntoViewIfNeeded();
+        await page.evaluate(() =>
+          window.scrollTo(0, document.documentElement.scrollHeight)
+        );
+        const bottomGap = await page
+          .locator(".carbon-ad")
+          .evaluate((el) => innerHeight - el.getBoundingClientRect().bottom);
+        // rem sizing and document scroll rounding can contribute a subpixel.
+        expect(bottomGap).toBeGreaterThanOrEqual(23);
+        expect(bottomGap).toBeLessThanOrEqual(25);
         await expect(page.locator(".carbon-poweredby")).toBeVisible();
         await expect(page.locator(".carbon-poweredby")).toBeInViewport();
         if (width === 375 && theme === "light") {
@@ -294,12 +315,7 @@ for (const width of [320, 375, 768, 1023, 1024, 1366, 1920]) {
       };
     });
     expect(dimensions.height).toBeGreaterThan(280);
-    if (width >= 1024) {
-      const card = (await page
-        .locator(".JsonViewer .rounded-xl")
-        .boundingBox())!;
-      expect(dimensions.height).toBeCloseTo(card.height, 1);
-    }
+    expect(dimensions.height).toBeGreaterThan(width >= 1024 ? 380 : 280);
     for (const element of dimensions.elements) {
       expect(element.inside).toBe(true);
       expect(element.fits).toBe(true);
