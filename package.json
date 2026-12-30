@@ -21,6 +21,7 @@
     "postinstall": "patch-package",
     "build:cloudflare": "opennextjs-cloudflare build",
     "preview:cloudflare": "opennextjs-cloudflare preview",
+    "upload:cloudflare:preview": "opennextjs-cloudflare upload",
     "deploy:cloudflare:preview": "opennextjs-cloudflare deploy",
     "deploy:cloudflare:production": "opennextjs-cloudflare deploy --env production",
     "cf:typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"
