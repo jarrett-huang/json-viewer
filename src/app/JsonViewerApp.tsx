@@ -20,10 +20,10 @@ export default function JsonViewerApp() {
       <NavBar createNotification={createNotification} />
       {!isAdsEnabled() && <DonationBanner />}
       <div className="editor-workspace">
-        <CarbonAd />
         <Suspense fallback={<div className="flex-1" />}>
           <JsonViewer createNotification={createNotification}></JsonViewer>
         </Suspense>
+        <CarbonAd />
       </div>
       <Notification notification={notification}></Notification>
     </>

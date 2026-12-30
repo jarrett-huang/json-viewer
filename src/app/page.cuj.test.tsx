@@ -193,7 +193,7 @@ describe('Carbon advertising CUJ', () => {
     render(<App />);
     const ad = screen.getByRole('complementary', { name: 'Advertisement' });
     expect(ad.parentElement).toHaveClass('editor-workspace');
-    expect(ad.nextElementSibling).toHaveClass('JsonViewer');
+    expect(ad.previousElementSibling).toHaveClass('JsonViewer');
     await waitFor(() => expect(document.getElementById('_carbonads_js')).not.toBeNull());
     await user.click(screen.getByRole('button', { name: /^example$/i }));
     await user.click(screen.getByRole('tab', { name: /^view$/i }));

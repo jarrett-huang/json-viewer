@@ -5,6 +5,18 @@
   flex-direction: column;
 }
 
+@media (max-width: 1023px) {
+  /* Keep the viewport's remaining height for Monaco. The second row overflows
+     the fixed-height app shell into the document's normal vertical scroll. */
+  .editor-workspace:has(.carbon-ad) {
+    display: grid;
+    grid-template-rows: 100% auto;
+  }
+  .editor-workspace:has(.carbon-ad) > .JsonViewer {
+    min-height: 0;
+  }
+}
+
 /* Static placement: no overlay, sticky behavior, refresh, clipping, or hiding
    any Carbon-provided image, text, or attribution. */
 .carbon-ad {
