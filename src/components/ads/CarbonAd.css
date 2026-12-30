@@ -21,12 +21,15 @@
    any Carbon-provided image, text, or attribution. */
 .carbon-ad {
   flex: 0 0 auto;
-  width: min(100% - 16px, 330px);
+  align-self: start;
+  /* Match JsonViewer px-2 and its rounded-xl editor card. */
+  width: calc(100% - 1rem);
   min-height: 280px;
-  margin: 8px auto;
+  margin: 0.5rem;
   padding: 12px;
   border: 1px solid #c7e3e8;
-  border-radius: 10px;
+  border-radius: 0.75rem;
+  overflow: visible;
   background: #f2fafb;
   color: #28545e;
   font-size: 13px;
@@ -67,7 +70,8 @@
 @media (min-width: 1024px) {
   .editor-workspace:has(.carbon-ad) {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 180px;
+    /* The editor already supplies the inner half-rem on its right edge. */
+    grid-template-columns: minmax(0, 1fr) calc(164px + 0.5rem);
     align-items: stretch;
   }
   .editor-workspace:has(.carbon-ad) > .JsonViewer {
@@ -78,12 +82,71 @@
   .carbon-ad {
     grid-column: 2;
     grid-row: 1;
-    align-self: start;
     width: 164px;
+    margin-left: 0;
     min-height: 280px;
   }
   #carbonads .carbon-img {
     float: none;
     margin: 0 0 8px;
   }
+}
+
+/* Cover injects a reset and its own palette after this stylesheet. Scope these
+   overrides more specifically so the app toggle wins in either OS theme. Keep
+   the creative in normal flow; long copy must grow the slot rather than clip. */
+.carbon-ad {
+  --ad-background: #f2fafb;
+  --ad-border: #c7e3e8;
+  --ad-text: #28545e;
+}
+.dark .carbon-ad {
+  --ad-background: #101e22;
+  --ad-border: #29434a;
+  --ad-text: #d5edf0;
+}
+.carbon-ad #carbonads,
+.carbon-ad #carbon-responsive {
+  height: auto;
+  max-height: none;
+  min-inline-size: 0;
+  max-inline-size: none;
+  overflow: visible;
+  color: var(--ad-text);
+}
+.carbon-ad #carbon-responsive {
+  --carbon-bg-primary: var(--ad-background);
+  --carbon-bg-secondary: var(--ad-border);
+  --carbon-text-color: var(--ad-text);
+  --carbon-padding: 0px;
+}
+.carbon-ad #carbonads .carbon-responsive-wrap {
+  box-sizing: border-box;
+  min-width: 0;
+  height: auto;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  background-color: var(--ad-background);
+}
+.carbon-ad #carbonads a,
+.carbon-ad #carbonads a:hover {
+  color: var(--ad-text);
+}
+.carbon-ad #carbonads .carbon-text {
+  min-width: 0;
+  height: auto;
+  max-height: none;
+  overflow: visible;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.carbon-ad #carbonads img {
+  max-width: 100%;
+  height: auto;
+}
+.carbon-ad #carbonads .carbon-poweredby {
+  opacity: 1;
+  overflow-wrap: anywhere;
 }
