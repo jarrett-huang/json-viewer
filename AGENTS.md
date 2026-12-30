@@ -38,7 +38,12 @@ PLAYWRIGHT_BASE_URL=https://json-viewer-preview.jarethuang.workers.dev npm run t
 The default Wrangler config deploys `json-viewer-preview` on workers.dev.
 The `production` environment deploys `json-viewer` on `jsonviewer.io` through a
 Workers Custom Domain. Build production with `npm run build:cloudflare -- --env production`
-and deploy with `npm run deploy:cloudflare:production`. Keep Workers on the Free
+and deploy with `npm run deploy:cloudflare:production` as a manual fallback.
+Workers Builds was connected on Dec 30, 2026. Pushes to `main` automatically
+build and deploy production. The build command injects the `NEXT_PUBLIC_*` ads
+variables only on `main`; preview builds keep ads off and upload to
+`json-viewer-preview`.
+Keep Workers on the Free
 tier; never enable Workers Paid without explicit approval. Pro stays disabled.
 Rollback: remove the production Custom Domain and restore the DNS-only apex A
 record to `76.76.21.21`. Preserve all email DNS records; no `www` record is configured.
