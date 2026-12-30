@@ -6,7 +6,7 @@
     "dev": "next dev",
     "benchmark": "node scripts/benchmark-json-viewer.js",
     "benchmark:ci": "node scripts/benchmark-json-viewer.js --runs=3 --payloads=1",
-    "build": "next build",
+    "build": "next build && node scripts/generate-service-worker.js",
     "start": "next start",
     "lint": "next lint",
     "pretest": "node scripts/check-next-install.js",

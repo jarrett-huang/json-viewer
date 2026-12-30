@@ -1,9 +1,22 @@
-const { withSentryConfig } = require('@sentry/nextjs/config');
+const { withSentryConfig } = require("@sentry/nextjs/config");
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  async headers() {
+    return [
+      {
+        source: "/sw.js",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "no-cache, no-store, must-revalidate",
+          },
+        ],
+      },
+    ];
+  },
   // The public browser DSN is derived from the same deployment variable.
-  env: { NEXT_PUBLIC_SENTRY_DSN: process.env.SENTRY_DSN || '' },
+  env: { NEXT_PUBLIC_SENTRY_DSN: process.env.SENTRY_DSN || "" },
 };
 
 module.exports = withSentryConfig(nextConfig, {
