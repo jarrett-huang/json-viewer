@@ -89,26 +89,35 @@ e2e/                             Playwright end-to-end coverage
   legacy `zoneid`) and its `placement` value into `NEXT_PUBLIC_CARBON_PLACEMENT`.
   Both default to absent; either missing means no slot and no network request.
   The approved tag uses `serve=CWBIC5QE&placement=jsonviewerio&format=cover`.
-  Keep `format=cover` and reserve at least 280px for the container at all widths.
+  Keep `format=cover`. The BuySellAds dashboard tag originally instructed a
+  280px minimum container height. Below 1024px, PR #96 previews a content-sized
+  slot around 150px tall for a standard creative and targets at most 160px at
+  375px and 390px widths. Longer creatives can grow the slot. Carbon confirmation
+  for the shorter mobile container is open and should be obtained before merge.
+  The desktop rail is 164 × 380px for a standard creative.
 - `NEXT_PUBLIC_*` values are build-time settings: rebuild/redeploy after changing
   them. Roll back by setting `NEXT_PUBLIC_ADS_ENABLED=false` and redeploying.
   Production public values are also recorded in `wrangler.jsonc`; pass them in
   the build environment when running the production OpenNext build.
 - The one static Carbon unit sits at the top right beside the editor at desktop
   widths >=1024px, preserving editor height and leaving its controls unobstructed.
-  On narrower screens it sits below the full-height editor, reachable by page
-  scrolling without shrinking the editor. Its top must stay within 3x the
-  viewport height from the page top. No sticky behavior, refresh,
-  other ad network, or hidden Carbon attribution. Confirm placement with Carbon:
+  On narrower screens with an ad, the document snaps between the initial
+  ad view and an editor workspace sized to 100dvh minus the sticky navbar.
+  Edit/View snaps directly below the navbar. The ad stays in normal flow and
+  its top must stay within 3x the viewport height from the page top. No ad
+  refresh, other ad network, or hidden Carbon attribution. Confirm placement and the
+  desktop unfilled-slot support banner with Carbon:
   https://www.carbonads.net/placement-policy (1366x768 initial visibility).
 - The ad waits for saved-license restoration. Pro and cached-valid licenses
   (including those awaiting revalidation) load no ad code. Storage read failure
   suppresses ads conservatively. Existing requests made before a free user upgrades
   cannot be undone; upgrading removes the slot and cancels pending insertion.
-- The donation banner remains implemented but is not mounted whenever the ads
-  flag is true, even with missing IDs or for Pro. Flag off restores its existing
-  dismissal behavior. This keeps the personal donation promotion out of the
-  Carbon layout. Text-only footer links remain ordinary in-house links.
+- For eligible free users on desktop, a script error or five seconds without a
+  creative collapses the rail and shows the donation banner, respecting saved
+  dismissal. A creative takes precedence, including a late fill, and the tag is
+  inserted once per page load. On mobile, an unfilled slot stays reserved and the
+  banner stays hidden. With ads enabled, missing IDs and Pro also suppress the
+  banner. Text-only footer links remain ordinary in-house links.
 - Privacy copy discloses conditional Carbon loading and third-party page access;
   do not claim the script is sandboxed or that editor content is inaccessible.
 

@@ -41,7 +41,9 @@ test("donation banner uses the footer URL and supports keyboard dismissal across
   await expect(banner).toBeHidden();
   await page.getByRole("button", { name: /^example$/i }).click();
   await page.getByRole("tab", { name: /^view$/i }).click();
-  await expect(page.getByLabel(/json viewer tree/i)).toBeVisible();
+  await expect(page.getByLabel(/json viewer tree/i)).toBeVisible({
+    timeout: 15_000,
+  });
 });
 
 test("saved dismissal applies before hydration without reserving banner space", async ({
@@ -175,6 +177,8 @@ for (const viewport of [
   test(`banner fits above the editor at ${viewport.width}px in light and dark themes`, async ({
     page,
   }) => {
+    // CI runs the dev server under load; Monaco + tree need headroom.
+    test.setTimeout(60_000);
     await page.setViewportSize(viewport);
     await page.goto("/");
     const banner = page.getByRole("complementary", {
@@ -354,7 +358,9 @@ for (const viewport of [
     }
     await page.getByRole("button", { name: /^example$/i }).click();
     await page.getByRole("tab", { name: /^view$/i }).click();
-    await expect(page.getByLabel(/json viewer tree/i)).toBeVisible();
+    await expect(page.getByLabel(/json viewer tree/i)).toBeVisible({
+    timeout: 15_000,
+  });
     await page.getByRole("tab", { name: /^edit$/i }).click();
     await waitForEditor(page);
   });

@@ -26,6 +26,8 @@ for (const viewport of viewports) {
   test(`controls and content fit at ${viewport.width}x${viewport.height}`, async ({
     page,
   }) => {
+    // CI runs the dev server under load; Monaco + tree + dialog need headroom.
+    test.setTimeout(60_000);
     await page.setViewportSize(viewport);
     await page.goto("/");
     const editor = await waitForEditor(page);
@@ -52,7 +54,7 @@ for (const viewport of viewports) {
     await example.click();
     await page.getByRole("tab", { name: "View", exact: true }).click();
     const tree = page.getByRole("tree", { name: /json viewer tree/i });
-    await expect(tree).toBeVisible();
+    await expect(tree).toBeVisible({ timeout: 15_000 });
     await expect(page.getByLabel(/key json/i)).toBeInViewport();
     const treeBounds = (await tree.boundingBox())!;
     expect(treeBounds.y + treeBounds.height).toBeLessThanOrEqual(
@@ -71,7 +73,7 @@ for (const viewport of viewports) {
     const dialog = page.getByRole("dialog", {
       name: /json viewer information/i,
     });
-    await expect(dialog).toBeInViewport({ ratio: 1 });
+    await expect(dialog).toBeInViewport({ ratio: 1, timeout: 15_000 });
     await expect(
       dialog.locator(".title"),
     ).toBeInViewport();

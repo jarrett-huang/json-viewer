@@ -1,11 +1,17 @@
 @tailwind components;
 
 @layer components {
+  :root {
+    /* 48px at the fixed 16px root size; fits the 32px nav icon buttons. */
+    --navbar-height: 3rem;
+  }
+
   .NavBar {
-    @apply shadow-subtle bg-powderBlue-50 bg-opacity-75 dark:bg-neutral-950 dark:text-offWhite dark:shadow-subtleWhite;
+    @apply bg-powderBlue-50 bg-opacity-75 shadow-subtle dark:bg-neutral-950 dark:text-offWhite dark:shadow-subtleWhite;
 
     flex-shrink: 0;
     z-index: 1;
+    height: var(--navbar-height);
     backdrop-filter: blur(5px);
   }
 
@@ -82,7 +88,6 @@
     .NavBar .nav-icon-button {
       margin: 0 6px;
     }
-
   }
 
   .expanded-content {
