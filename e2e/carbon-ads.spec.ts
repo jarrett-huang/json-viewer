@@ -80,7 +80,10 @@ for (const pro of [false, true]) {
 
 for (const width of [1366, 1920, 1024, 1023, 768, 390, 375, 320]) {
   for (const theme of ["light", "dark"]) {
-    test(`Carbon placement ${width}px ${theme}`, async ({ page }, testInfo) => {
+    test(`Carbon placement ${width}px ${theme}`, async ({
+      browserName,
+      page,
+    }, testInfo) => {
       test.skip(
         !enabled,
         "Requires explicitly enabled test server with intercepted Carbon requests"
@@ -195,8 +198,13 @@ for (const width of [1366, 1920, 1024, 1023, 768, 390, 375, 320]) {
           width - ad!.x - ad!.width,
           1
         );
+        expect(
+          await page.evaluate(() => document.documentElement.scrollHeight)
+        ).toBe(height);
       } else {
         expect(ad!.height).toBeLessThanOrEqual(160);
+        await expect(page.locator(".NavBar")).toBeInViewport({ ratio: 1 });
+        await expect(page.locator(".carbon-ad")).toBeInViewport({ ratio: 1 });
         const image = (await page.locator(".carbon-img").boundingBox())!;
         const text = (await page.locator(".carbon-text").boundingBox())!;
         const attribution = (await page
@@ -227,12 +235,46 @@ for (const width of [1366, 1920, 1024, 1023, 768, 390, 375, 320]) {
         const toolbar = (await page.locator(".view-switcher").boundingBox())!;
         expect(ad!.y + ad!.height).toBeLessThan(toolbar.y);
         expect(toolbar.y + toolbar.height).toBeCloseTo(boundary.y, 1);
-        expect(editor!.y + editor!.height).toBeCloseTo(height, 0);
-        expect(boundary.height).toBeGreaterThan(0);
+        expect(boundary.y).toBeLessThan(height);
+        expect(editor!.height).toBeCloseTo(height, 0);
+        const scroll = () =>
+          page.evaluate(() => ({
+            y: scrollY,
+            max: document.documentElement.scrollHeight - innerHeight,
+          }));
+        const initial = await scroll();
+        expect(initial.y).toBe(0);
+        expect(Math.abs(initial.max - toolbar.y)).toBeLessThanOrEqual(1);
+        // Travel past the midpoint without requesting the full scroll range.
+        const wheelDelta = Math.ceil((initial.max * 3) / 4);
+        const scrollBy = async (delta: number, x: number, y: number) => {
+          // Playwright's synthetic wheel can bypass snap settling in Firefox.
+          if (browserName === "firefox") {
+            await page.evaluate((top) => window.scrollBy(0, top), delta);
+          } else {
+            await page.mouse.move(x, y);
+            await page.mouse.wheel(0, delta);
+          }
+        };
+        await scrollBy(wheelDelta, ad!.x + ad!.width / 2, ad!.y + 25);
+        await expect
+          .poll(async () => Math.abs((await scroll()).y - initial.max))
+          .toBeLessThanOrEqual(1);
+        const bottomTabs = (await page.locator(".view-switcher").boundingBox())!;
+        const bottomCard = (await card.boundingBox())!;
+        expect(Math.abs(bottomTabs.y)).toBeLessThanOrEqual(1);
+        expect(bottomCard.height).toBeCloseTo(boundary.height, 1);
         expect(
-          await page.evaluate(() => document.documentElement.scrollHeight)
-        ).toBe(height);
-        // Saved Pro removes the slot and gives its space back to the editor.
+          Math.abs(bottomCard.y + bottomCard.height - height)
+        ).toBeLessThanOrEqual(1);
+        await expect(page.locator(".carbon-ad")).not.toBeInViewport();
+        await expect(page.locator(".NavBar")).not.toBeInViewport();
+
+        await scrollBy(-wheelDelta, width / 2, bottomTabs.height / 2);
+        await expect.poll(async () => (await scroll()).y).toBe(0);
+        await expect(page.locator(".carbon-ad")).toBeInViewport({ ratio: 1 });
+
+        // Saved Pro removes both the slot and the outer scroll range.
         await page.evaluate(() => {
           localStorage.setItem(
             "jsonviewer.pro.license.v1",
@@ -246,13 +288,7 @@ for (const width of [1366, 1920, 1024, 1023, 768, 390, 375, 320]) {
         await page.reload();
         await waitForEditor(page);
         await expect(page.locator(".carbon-ad")).toHaveCount(0);
-        const withoutAd = await page.locator(".JsonViewer").boundingBox();
-        expect(withoutAd!.height - editor!.height).toBeGreaterThanOrEqual(
-          ad!.height
-        );
-        expect(
-          await page.evaluate(() => document.documentElement.scrollHeight)
-        ).toBe(height);
+        expect(await scroll()).toEqual({ y: 0, max: 0 });
         return;
       }
       await expect(page.locator(".carbon-poweredby")).toBeVisible();
@@ -266,6 +302,98 @@ for (const width of [1366, 1920, 1024, 1023, 768, 390, 375, 320]) {
     });
   }
 }
+
+test.describe("Carbon in a touch viewport", () => {
+  test.skip(
+    ({ browserName }) => browserName === "firefox",
+    "Requires mobile emulation"
+  );
+  test.use({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+  });
+
+  test("keeps scrolling inside Monaco and resizes the snapped editor", async ({
+    browserName,
+    page,
+  }) => {
+    test.skip(!enabled, "Requires enabled test server");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.route("**/carbon.js?**", (route) =>
+      route.fulfill({
+        contentType: "application/javascript",
+        body: mockCarbon(),
+      })
+    );
+    await page.goto("/");
+    const editor = await waitForEditor(page);
+    await expect(page.locator("#carbonads")).toBeVisible();
+    await expect(page.locator("html")).toHaveCSS("scroll-behavior", "auto");
+
+    const tabs = page.locator(".view-switcher");
+    const card = page.locator(".JsonViewer > .rounded-xl");
+    const expectBottom = async () => {
+      await expect
+        .poll(async () => Math.abs((await tabs.boundingBox())!.y))
+        .toBeLessThanOrEqual(1);
+      const { y, height } = (await card.boundingBox())!;
+      expect(Math.abs(y + height - page.viewportSize()!.height))
+        .toBeLessThanOrEqual(1);
+    };
+    if (browserName === "chromium") {
+      const session = await page.context().newCDPSession(page);
+      const ad = (await page.locator(".carbon-ad").boundingBox())!;
+      const x = Math.round(ad.x + ad.width / 2);
+      const y = Math.round(ad.y + ad.height - 5);
+      await session.send("Input.dispatchTouchEvent", {
+        type: "touchStart",
+        touchPoints: [{ x, y }],
+      });
+      for (const offset of [30, 60, 90, 120, 150]) {
+        await session.send("Input.dispatchTouchEvent", {
+          type: "touchMove",
+          touchPoints: [{ x, y: y - offset }],
+        });
+      }
+      await session.send("Input.dispatchTouchEvent", {
+        type: "touchEnd",
+        touchPoints: [],
+      });
+      await session.detach();
+    } else {
+      await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    }
+    await expectBottom();
+
+    await editor.click();
+    await page.keyboard.insertText(JSON.stringify(Array(200).fill(0), null, 2));
+    const thumb = editor.locator(
+      ".overflow-guard > .monaco-scrollable-element > .scrollbar.vertical > .slider"
+    );
+    await expect(thumb).toBeAttached();
+    const start = (await thumb.boundingBox())!.y;
+    if (browserName === "chromium") {
+      const box = (await editor.boundingBox())!;
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await page.mouse.wheel(0, -300);
+    } else {
+      // Playwright does not send wheel input to emulated mobile WebKit.
+      await page.keyboard.press("PageUp");
+    }
+    await expect
+      .poll(async () => (await thumb.boundingBox())!.y)
+      .toBeLessThan(start);
+    await expectBottom();
+
+    await page.setViewportSize({ width: 844, height: 390 });
+    await expectBottom();
+    await page.setViewportSize({ width: 1366, height: 768 });
+    await expect(page.locator("html")).toHaveCSS("scroll-snap-type", "none");
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+    await expect(page.locator(".NavBar")).toBeInViewport({ ratio: 1 });
+  });
+});
 
 test("blocked Carbon leaves the editor usable without another ad network", async ({
   page,
@@ -329,7 +457,11 @@ for (const width of [320, 375, 768, 1023, 1024, 1366, 1920]) {
       expect(element.inside).toBe(true);
       expect(element.fits).toBe(true);
     }
-    await page.locator(".carbon-poweredby").scrollIntoViewIfNeeded();
+    // Keep the viewport within the tall creative's snap area. Centering its
+    // final line can bring the editor's snap point into range in WebKit.
+    await page
+      .locator(".carbon-poweredby")
+      .evaluate((el) => el.scrollIntoView({ block: "end", behavior: "instant" }));
     await expect(page.locator(".carbon-poweredby")).toBeInViewport();
     // Exercise the app toggle with an opposing OS preference, after cover CSS loads.
     await page.getByRole("button", { name: /^Theme:/ }).click();

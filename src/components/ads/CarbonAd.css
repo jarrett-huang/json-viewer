@@ -5,17 +5,46 @@
   flex-direction: column;
 }
 
+@media (width < 1024px) and (prefers-reduced-motion: no-preference) {
+  html:has(main > .editor-workspace > .carbon-ad) {
+    scroll-behavior: smooth;
+  }
+}
+
 @media (width < 1024px) {
+  html:has(main > .editor-workspace > .carbon-ad) {
+    scroll-snap-type: y mandatory;
+  }
+
+  /* Keep the document as the scroll container, including on mobile Safari. */
+  body:has(main > .editor-workspace > .carbon-ad) {
+    position: static;
+    height: auto;
+    overflow-x: clip;
+  }
+
   main:has(> .editor-workspace > .carbon-ad) {
-    height: 100dvh;
-    justify-content: flex-start;
+    position: relative;
+    height: auto;
   }
-  .editor-workspace:has(.carbon-ad) > .JsonViewer {
-    /* Reserve space for the editor toolbar, tabs, bottom padding, and one
-       line of editing even if an unusually tall creative forces scrolling. */
-    min-height: calc(3rem + 96px);
+
+  /* The navbar scrolls away with the ad. The top snap area covers both.
+     An exceptionally tall creative can still be scrolled through. */
+  main:has(> .editor-workspace > .carbon-ad)::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 100dvh;
+    pointer-events: none;
+    scroll-snap-align: start;
   }
-  .editor-workspace:has(.carbon-ad) .view-switcher {
+
+  .editor-workspace:has(> .carbon-ad) > .JsonViewer {
+    flex: 0 0 100dvh;
+    padding-bottom: 0;
+    scroll-snap-align: start;
+  }
+
+  .editor-workspace:has(> .carbon-ad) .view-switcher {
     flex-shrink: 0;
   }
 }
