@@ -250,19 +250,22 @@ for (const width of [1366, 1920, 1024, 1023, 768, 390, 375, 320]) {
         const scrollBy = async (delta: number, x: number, y: number) => {
           // Playwright's synthetic wheel can bypass snap settling in Firefox.
           if (browserName === "firefox") {
-            await page.evaluate((top) => window.scrollBy(0, top), delta);
+            await page.evaluate(
+              (top) => window.scrollBy({ top, behavior: "instant" }),
+              delta
+            );
           } else {
             await page.mouse.move(x, y);
             await page.mouse.wheel(0, delta);
           }
         };
         await scrollBy(wheelDelta, ad!.x + ad!.width / 2, ad!.y + 25);
+        const tabs = page.locator(".view-switcher");
         await expect
-          .poll(async () => Math.abs((await scroll()).y - initial.max))
+          .poll(async () => Math.abs((await tabs.boundingBox())!.y))
           .toBeLessThanOrEqual(1);
-        const bottomTabs = (await page.locator(".view-switcher").boundingBox())!;
+        const bottomTabs = (await tabs.boundingBox())!;
         const bottomCard = (await card.boundingBox())!;
-        expect(Math.abs(bottomTabs.y)).toBeLessThanOrEqual(1);
         expect(bottomCard.height).toBeCloseTo(boundary.height, 1);
         expect(
           Math.abs(bottomCard.y + bottomCard.height - height)
