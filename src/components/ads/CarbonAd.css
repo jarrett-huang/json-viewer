@@ -5,19 +5,52 @@
   flex-direction: column;
 }
 
-@media (max-width: 1023px) {
-  /* Preserve the full-height editor; the ad continues in document scroll. */
-  .editor-workspace:has(.carbon-ad) {
-    display: grid;
-    /* The ad already has a .5rem bottom margin; complete a 24px gutter. */
-    grid-template-rows: 100% auto calc(24px - 0.5rem);
+@media (width < 1024px) and (prefers-reduced-motion: no-preference) {
+  html:has(main > .editor-workspace > .carbon-ad) {
+    scroll-behavior: smooth;
   }
-  .editor-workspace:has(.carbon-ad)::after {
-    content: "";
+}
+
+@media (width < 1024px) {
+  html:has(main > .editor-workspace > .carbon-ad) {
+    scroll-snap-type: y mandatory;
   }
-  .editor-workspace:has(.carbon-ad) > .JsonViewer {
-    min-height: 0;
+
+  /* Keep the document as the scroll container, including on mobile Safari. */
+  body:has(main > .editor-workspace > .carbon-ad) {
+    position: static;
+    height: auto;
+    overflow-x: clip;
   }
+
+  main:has(> .editor-workspace > .carbon-ad) {
+    height: auto;
+  }
+
+  main:has(> .editor-workspace > .carbon-ad) > .NavBar {
+    position: sticky;
+    top: 0;
+    flex-shrink: 0;
+  }
+
+  /* Snap to the ad itself so its area tracks the creative as it loads. */
+  .editor-workspace > .carbon-ad {
+    scroll-snap-align: start;
+    scroll-margin-top: calc(var(--navbar-height) + 0.5rem);
+  }
+
+  .editor-workspace:has(> .carbon-ad) > .JsonViewer {
+    flex: 0 0 calc(100dvh - var(--navbar-height));
+    scroll-snap-align: end;
+  }
+
+  .editor-workspace:has(> .carbon-ad) .view-switcher {
+    flex-shrink: 0;
+  }
+}
+
+.carbon-fallback-banner {
+  display: none;
 }
 
 /* Static, unclipped placement. Long creatives grow the row rather than hide
@@ -31,7 +64,6 @@
   flex-direction: column;
   align-self: start;
   width: calc(100% - 1rem);
-  min-height: 280px;
   margin: 0.5rem;
   padding: 8px 12px 20px;
   border: 1px solid var(--ad-border);
@@ -130,7 +162,16 @@
   overflow-wrap: anywhere;
 }
 
-@media (max-width: 1023px) {
+@media (width < 1024px) {
+  .carbon-ad {
+    padding: 4px 8px 6px;
+  }
+  .carbon-ad-label {
+    margin-bottom: 4px;
+  }
+  .carbon-ad #carbon-responsive {
+    gap: 4px;
+  }
   .carbon-ad #carbonads .carbon-responsive-wrap {
     flex-direction: row;
     align-items: flex-start;
@@ -145,7 +186,13 @@
 }
 
 @media (min-width: 1024px) {
-  .editor-workspace:has(.carbon-ad) {
+  .carbon-fallback-banner {
+    display: contents;
+  }
+  .editor-workspace[data-carbon-unfilled] > .carbon-ad {
+    display: none;
+  }
+  .editor-workspace:not([data-carbon-unfilled]):has(.carbon-ad) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 164px;
     grid-template-rows: auto minmax(min-content, 1fr);
@@ -154,14 +201,14 @@
   }
   /* Expose the toolbar and input card to the shared grid without changing
      their DOM or the ad-free layout. Toolbar spans both columns. */
-  .editor-workspace:has(.carbon-ad) > .JsonViewer {
+  .editor-workspace:not([data-carbon-unfilled]):has(.carbon-ad) > .JsonViewer {
     display: contents;
   }
-  .editor-workspace:has(.carbon-ad) .view-switcher {
+  .editor-workspace:not([data-carbon-unfilled]):has(.carbon-ad) .view-switcher {
     grid-column: 1 / -1;
     grid-row: 1;
   }
-  .editor-workspace:has(.carbon-ad) .JsonViewer > .rounded-xl {
+  .editor-workspace:not([data-carbon-unfilled]):has(.carbon-ad) .JsonViewer > .rounded-xl {
     grid-column: 1;
     grid-row: 2;
     min-width: 0;
