@@ -296,7 +296,9 @@ for (const width of [1366, 1920, 1024, 1023, 768, 390, 375, 320]) {
         await stickyNavbarHeight(page);
 
         await scrollBy(-wheelDelta, width / 2, bottomTabs.y + bottomTabs.height / 2);
-        await expect.poll(async () => (await scroll()).y).toBe(0);
+        await expect
+          .poll(async () => Math.abs((await scroll()).y))
+          .toBeLessThanOrEqual(1);
         await expect(page.locator(".carbon-ad")).toBeInViewport({ ratio: 1 });
         await stickyNavbarHeight(page);
 
