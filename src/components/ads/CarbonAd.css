@@ -5,18 +5,17 @@
   flex-direction: column;
 }
 
-@media (max-width: 1023px) {
-  /* Preserve the full-height editor; the ad continues in document scroll. */
-  .editor-workspace:has(.carbon-ad) {
-    display: grid;
-    /* The ad already has a .5rem bottom margin; complete a 24px gutter. */
-    grid-template-rows: 100% auto calc(24px - 0.5rem);
-  }
-  .editor-workspace:has(.carbon-ad)::after {
-    content: "";
+@media (width < 1024px) {
+  main:has(> .editor-workspace > .carbon-ad) {
+    height: 100dvh;
+    justify-content: flex-start;
   }
   .editor-workspace:has(.carbon-ad) > .JsonViewer {
-    min-height: 0;
+    /* Keep the controls and some editing space for unusually tall creatives. */
+    min-height: 8rem;
+  }
+  .editor-workspace:has(.carbon-ad) .view-switcher {
+    flex-shrink: 0;
   }
 }
 
@@ -130,7 +129,7 @@
   overflow-wrap: anywhere;
 }
 
-@media (max-width: 1023px) {
+@media (width < 1024px) {
   .carbon-ad #carbonads .carbon-responsive-wrap {
     flex-direction: row;
     align-items: flex-start;

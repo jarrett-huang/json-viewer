@@ -96,9 +96,9 @@ e2e/                             Playwright end-to-end coverage
   the build environment when running the production OpenNext build.
 - The one static Carbon unit sits at the top right beside the editor at desktop
   widths >=1024px, preserving editor height and leaving its controls unobstructed.
-  On narrower screens it sits below the full-height editor, reachable by page
-  scrolling without shrinking the editor. Its top must stay within 3x the
-  viewport height from the page top. No sticky behavior, refresh,
+  On narrower screens it sits above the Edit/View row and the editor flexes
+  into the remaining space in the 100dvh app layout. Its top must stay within
+  3x the viewport height from the page top. No sticky behavior, refresh,
   other ad network, or hidden Carbon attribution. Confirm placement with Carbon:
   https://www.carbonads.net/placement-policy (1366x768 initial visibility).
 - The ad waits for saved-license restoration. Pro and cached-valid licenses

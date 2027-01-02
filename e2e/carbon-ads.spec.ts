@@ -78,14 +78,15 @@ for (const pro of [false, true]) {
   });
 }
 
-for (const width of [1366, 1920, 1024, 1023, 768, 375, 320]) {
+for (const width of [1366, 1920, 1024, 1023, 768, 390, 375, 320]) {
   for (const theme of ["light", "dark"]) {
     test(`Carbon placement ${width}px ${theme}`, async ({ page }, testInfo) => {
       test.skip(
         !enabled,
         "Requires explicitly enabled test server with intercepted Carbon requests"
       );
-      await page.setViewportSize({ width, height: 768 });
+      const height = width === 390 ? 844 : 768;
+      await page.setViewportSize({ width, height });
       await page.addInitScript(
         (value) => localStorage.setItem("theme", value),
         theme
@@ -190,7 +191,7 @@ for (const width of [1366, 1920, 1024, 1023, 768, 375, 320]) {
         const toolbar = (await page.locator(".view-switcher").boundingBox())!;
         expect(toolbar.x).toBeCloseTo(boundary.x, 1);
         expect(toolbar.x + toolbar.width).toBeCloseTo(ad!.x + ad!.width, 1);
-        expect(ad!.y + ad!.height).toBeLessThanOrEqual(768);
+        expect(ad!.y + ad!.height).toBeLessThanOrEqual(height);
         expect(ad!.x - (boundary.x + boundary.width)).toBeCloseTo(
           width - ad!.x - ad!.width,
           1
@@ -203,28 +204,17 @@ for (const width of [1366, 1920, 1024, 1023, 768, 375, 320]) {
         expect(text.x).toBeGreaterThanOrEqual(image.x + image.width);
         expect(ad!.x).toBeCloseTo(boundary.x, 1);
         expect(ad!.x + ad!.width).toBeCloseTo(boundary.x + boundary.width, 1);
-        expect(ad!.y).toBeGreaterThanOrEqual(editor!.y + editor!.height);
-        expect(ad!.y).toBeGreaterThanOrEqual(768);
-        expect(ad!.y).toBeLessThan(3 * 768);
-        expect(editor!.y + editor!.height).toBeCloseTo(768, 0);
-        if (width === 375 && theme === "light") {
-          await page.screenshot({ path: "/tmp/carbon-mobile-top.png" });
-        }
-        await page.evaluate(() =>
-          window.scrollTo(0, document.documentElement.scrollHeight)
-        );
-        const bottomGap = await page
-          .locator(".carbon-ad")
-          .evaluate((el) => innerHeight - el.getBoundingClientRect().bottom);
-        // rem sizing and document scroll rounding can contribute a subpixel.
-        expect(bottomGap).toBeGreaterThanOrEqual(23);
-        expect(bottomGap).toBeLessThanOrEqual(25);
+        const toolbar = (await page.locator(".view-switcher").boundingBox())!;
+        expect(ad!.y + ad!.height).toBeLessThan(toolbar.y);
+        expect(toolbar.y + toolbar.height).toBeCloseTo(boundary.y, 1);
+        expect(editor!.y + editor!.height).toBeCloseTo(height, 0);
+        expect(boundary.height).toBeGreaterThan(0);
+        expect(
+          await page.evaluate(() => document.documentElement.scrollHeight)
+        ).toBe(height);
         await expect(page.locator(".carbon-poweredby")).toBeVisible();
         await expect(page.locator(".carbon-poweredby")).toBeInViewport();
-        if (width === 375 && theme === "light") {
-          await page.screenshot({ path: "/tmp/carbon-mobile-scrolled.png" });
-        }
-        // Saved Pro removes the ad without changing the editor's viewport size.
+        // Saved Pro removes the slot and gives its space back to the editor.
         await page.evaluate(() => {
           localStorage.setItem(
             "jsonviewer.pro.license.v1",
@@ -239,10 +229,12 @@ for (const width of [1366, 1920, 1024, 1023, 768, 375, 320]) {
         await waitForEditor(page);
         await expect(page.locator(".carbon-ad")).toHaveCount(0);
         const withoutAd = await page.locator(".JsonViewer").boundingBox();
-        expect(editor!.height).toBeCloseTo(withoutAd!.height, 0);
+        expect(withoutAd!.height - editor!.height).toBeGreaterThanOrEqual(
+          ad!.height
+        );
         expect(
           await page.evaluate(() => document.documentElement.scrollHeight)
-        ).toBe(768);
+        ).toBe(height);
         return;
       }
       await expect(page.locator(".carbon-poweredby")).toBeVisible();

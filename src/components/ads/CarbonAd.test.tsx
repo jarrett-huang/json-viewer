@@ -1,6 +1,6 @@
 import { act, render, screen } from "@testing-library/react";
 import { StrictMode } from "react";
-import CarbonAd from "./CarbonAd";
+import CarbonAd, { isCarbonPreviewHost } from "./CarbonAd";
 import { STORAGE_KEY } from "../../../pro/licensing/usePro";
 
 const originalEnv = { ...process.env };
@@ -25,6 +25,33 @@ function savePro(checkedAt = Date.now()) {
     JSON.stringify({ key: "test-license", valid: true, checkedAt })
   );
 }
+test.each([
+  ["json-viewer-preview.jarethuang.workers.dev", true],
+  ["feat-mobile-ad-above-tabs-json-viewer.jarethuang.workers.dev", true],
+  ["821e838f-json-viewer.jarethuang.workers.dev", true],
+  ["jsonviewer.io", false],
+  ["json-viewer.jarethuang.workers.dev", false],
+  ["unrelated.workers.dev", false],
+  ["localhost", false],
+])("Carbon mock host %s is allowed: %s", (hostname, allowed) => {
+  expect(isCarbonPreviewHost(hostname)).toBe(allowed);
+});
+test("preview shows one mock and loads no script even with ads enabled", () => {
+  render(<CarbonAd preview />);
+  act(() => jest.advanceTimersByTime(0));
+  expect(
+    screen.getAllByRole("complementary", { name: "Advertisement" })
+  ).toHaveLength(1);
+  expect(screen.getByText("Mock ad · ads via Carbon")).toBeVisible();
+  expect(scripts()).toHaveLength(0);
+});
+test("preview mock is suppressed for saved Pro", () => {
+  savePro();
+  render(<CarbonAd preview />);
+  act(() => jest.advanceTimersByTime(0));
+  expect(screen.queryByRole("complementary")).toBeNull();
+  expect(scripts()).toHaveLength(0);
+});
 
 test.each([undefined, "", "false", "TRUE", "1"])(
   "flag %s loads nothing",
