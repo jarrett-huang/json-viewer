@@ -14,7 +14,6 @@
 @media (width < 1024px) {
   html:has(main > .editor-workspace > .carbon-ad) {
     scroll-snap-type: y mandatory;
-    scroll-padding-top: var(--navbar-height);
   }
 
   /* Keep the document as the scroll container, including on mobile Safari. */
@@ -25,7 +24,6 @@
   }
 
   main:has(> .editor-workspace > .carbon-ad) {
-    position: relative;
     height: auto;
   }
 
@@ -35,20 +33,15 @@
     flex-shrink: 0;
   }
 
-  /* The initial snap area starts below the sticky navbar. An exceptionally
-     tall creative can still be scrolled through. */
-  main:has(> .editor-workspace > .carbon-ad)::before {
-    content: "";
-    position: absolute;
-    inset: var(--navbar-height) 0 auto;
-    height: calc(100dvh - var(--navbar-height));
-    pointer-events: none;
+  /* Snap to the ad itself so its area tracks the creative as it loads. */
+  .editor-workspace > .carbon-ad {
     scroll-snap-align: start;
+    scroll-margin-top: calc(var(--navbar-height) + 0.5rem);
   }
 
   .editor-workspace:has(> .carbon-ad) > .JsonViewer {
     flex: 0 0 calc(100dvh - var(--navbar-height));
-    scroll-snap-align: start;
+    scroll-snap-align: end;
   }
 
   .editor-workspace:has(> .carbon-ad) .view-switcher {

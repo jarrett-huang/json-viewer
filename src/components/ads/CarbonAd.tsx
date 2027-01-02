@@ -70,6 +70,47 @@ function FreeCarbonAd({
   const eligible = restored && !isPro && !hasSavedProLicense();
 
   useEffect(() => {
+    if (!eligible) return;
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+    let snappedToEditor = false;
+    let frame = 0;
+    const syncSnapPosition = () => {
+      if (window.innerWidth !== width || window.innerHeight !== height) return;
+      const maxScroll = document.documentElement.scrollHeight - height;
+      snappedToEditor =
+        width < 1024 &&
+        maxScroll > 0 &&
+        Math.abs(window.scrollY - maxScroll) <= 1;
+    };
+    const resize = () => {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      cancelAnimationFrame(frame);
+      if (snappedToEditor && width < 1024) {
+        // Keep the editor snapped when browser chrome or orientation changes
+        // the viewport and the browser restores an intermediate scroll offset.
+        frame = requestAnimationFrame(() => {
+          window.scrollTo({
+            top: document.documentElement.scrollHeight,
+            behavior: "instant",
+          });
+          syncSnapPosition();
+        });
+      } else {
+        syncSnapPosition();
+      }
+    };
+    window.addEventListener("scroll", syncSnapPosition, { passive: true });
+    window.addEventListener("resize", resize);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", syncSnapPosition);
+      window.removeEventListener("resize", resize);
+    };
+  }, [eligible]);
+
+  useEffect(() => {
     if (!eligible || !src) return;
     const container = host.current;
     let stopWatching: (() => void) | undefined;
