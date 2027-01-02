@@ -31,7 +31,6 @@
   flex-direction: column;
   align-self: start;
   width: calc(100% - 1rem);
-  min-height: 280px;
   margin: 0.5rem;
   padding: 8px 12px 20px;
   border: 1px solid var(--ad-border);
@@ -131,6 +130,15 @@
 }
 
 @media (width < 1024px) {
+  .carbon-ad {
+    padding: 4px 8px 6px;
+  }
+  .carbon-ad-label {
+    margin-bottom: 4px;
+  }
+  .carbon-ad #carbon-responsive {
+    gap: 4px;
+  }
   .carbon-ad #carbonads .carbon-responsive-wrap {
     flex-direction: row;
     align-items: flex-start;

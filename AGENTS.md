@@ -89,7 +89,12 @@ e2e/                             Playwright end-to-end coverage
   legacy `zoneid`) and its `placement` value into `NEXT_PUBLIC_CARBON_PLACEMENT`.
   Both default to absent; either missing means no slot and no network request.
   The approved tag uses `serve=CWBIC5QE&placement=jsonviewerio&format=cover`.
-  Keep `format=cover` and reserve at least 280px for the container at all widths.
+  Keep `format=cover`. The BuySellAds dashboard tag originally instructed a
+  280px minimum container height. Below 1024px, PR #96 previews a content-sized
+  slot around 150px tall for a standard creative and targets at most 160px at
+  375px and 390px widths. Longer creatives can grow the slot. Carbon confirmation
+  for the shorter mobile container is open and should be obtained before merge.
+  The desktop rail is 164 × 380px for a standard creative.
 - `NEXT_PUBLIC_*` values are build-time settings: rebuild/redeploy after changing
   them. Roll back by setting `NEXT_PUBLIC_ADS_ENABLED=false` and redeploying.
   Production public values are also recorded in `wrangler.jsonc`; pass them in

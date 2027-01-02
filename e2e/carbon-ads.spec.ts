@@ -103,8 +103,6 @@ for (const width of [1366, 1920, 1024, 1023, 768, 390, 375, 320]) {
       await expect(page.locator(".donation-banner")).toHaveCount(0);
       const ad = await page.locator(".carbon-ad").boundingBox();
       expect(ad).not.toBeNull();
-      // Firefox can round a 280px box down by a tiny fraction at 320px.
-      expect(Math.round(ad!.height)).toBeGreaterThanOrEqual(280);
       expect(ad!.y).toBeGreaterThanOrEqual(0);
       expect(ad!.x + ad!.width).toBeLessThanOrEqual(width);
       const editor = await page.locator(".JsonViewer").boundingBox();
@@ -198,9 +196,30 @@ for (const width of [1366, 1920, 1024, 1023, 768, 390, 375, 320]) {
           1
         );
       } else {
-        expect(ad!.height).toBeCloseTo(280, 1);
+        expect(ad!.height).toBeLessThanOrEqual(160);
         const image = (await page.locator(".carbon-img").boundingBox())!;
         const text = (await page.locator(".carbon-text").boundingBox())!;
+        const attribution = (await page
+          .locator(".carbon-poweredby")
+          .boundingBox())!;
+        expect(
+          attribution.y - Math.max(image.y + image.height, text.y + text.height)
+        ).toBeCloseTo(4, 1);
+        for (const selector of [
+          ".carbon-ad-label",
+          ".carbon-img img",
+          ".carbon-text",
+          ".carbon-poweredby",
+        ]) {
+          const element = page.locator(selector);
+          await expect(element).toBeVisible();
+          await expect(element).toBeInViewport({ ratio: 1 });
+          const bounds = (await element.boundingBox())!;
+          expect(bounds.y).toBeGreaterThanOrEqual(ad!.y);
+          expect(bounds.y + bounds.height).toBeLessThanOrEqual(
+            ad!.y + ad!.height
+          );
+        }
         expect(text.y).toBeCloseTo(image.y, 1);
         expect(text.x).toBeGreaterThanOrEqual(image.x + image.width);
         expect(ad!.x).toBeCloseTo(boundary.x, 1);
@@ -213,8 +232,6 @@ for (const width of [1366, 1920, 1024, 1023, 768, 390, 375, 320]) {
         expect(
           await page.evaluate(() => document.documentElement.scrollHeight)
         ).toBe(height);
-        await expect(page.locator(".carbon-poweredby")).toBeVisible();
-        await expect(page.locator(".carbon-poweredby")).toBeInViewport();
         // Saved Pro removes the slot and gives its space back to the editor.
         await page.evaluate(() => {
           localStorage.setItem(
@@ -307,8 +324,7 @@ for (const width of [320, 375, 768, 1023, 1024, 1366, 1920]) {
         }),
       };
     });
-    expect(dimensions.height).toBeGreaterThan(280);
-    expect(dimensions.height).toBeGreaterThan(width >= 1024 ? 380 : 280);
+    expect(dimensions.height).toBeGreaterThan(width >= 1024 ? 380 : 160);
     for (const element of dimensions.elements) {
       expect(element.inside).toBe(true);
       expect(element.fits).toBe(true);
