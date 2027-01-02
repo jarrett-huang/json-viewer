@@ -9,8 +9,8 @@
   /* Preserve the full-height editor; the ad continues in document scroll. */
   .editor-workspace:has(.carbon-ad) {
     display: grid;
-    /* The ad already has a .5rem bottom margin; complete a 24px gutter. */
-    grid-template-rows: 100% auto calc(24px - 0.5rem);
+    /* The ad already has an 8px bottom margin; complete a 24px gutter. */
+    grid-template-rows: 100% auto 16px;
   }
   .editor-workspace:has(.carbon-ad)::after {
     content: "";
@@ -30,12 +30,12 @@
   flex: 0 0 auto;
   flex-direction: column;
   align-self: start;
-  width: calc(100% - 1rem);
+  width: calc(100% - 16px);
   min-height: 280px;
-  margin: 0.5rem;
+  margin: 8px;
   padding: 8px 12px 20px;
   border: 1px solid var(--ad-border);
-  border-radius: 12px;
+  border-radius: theme("borderRadius.surface");
   overflow: visible;
   background: var(--ad-background);
   color: var(--ad-text);
@@ -161,7 +161,7 @@
     grid-column: 1 / -1;
     grid-row: 1;
   }
-  .editor-workspace:has(.carbon-ad) .JsonViewer > .rounded-xl {
+  .editor-workspace:has(.carbon-ad) .JsonViewer > .rounded-surface {
     grid-column: 1;
     grid-row: 2;
     min-width: 0;

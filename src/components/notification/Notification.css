@@ -2,10 +2,10 @@
 
 @layer components {
   .Notification {
-    @apply text-[1rem] md:text-[0.5rem];
+    @apply text-[16px];
   }
 
   .Notification .notification {
-    @apply rounded-xl;
+    @apply rounded-surface;
   }
 }

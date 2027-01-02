@@ -95,7 +95,7 @@ describe("PRO navigation", () => {
       const svg = link.querySelector("svg")!;
       expect(svg).toHaveAttribute("viewBox", `0 0 ${isPro ? 81.075 : 220.3} 29`);
       expect(svg).toHaveAttribute("aria-hidden", "true");
-      expect(svg).toHaveClass("h-[0.8055555556rem]", "w-auto", "font-semibold");
+      expect(svg).toHaveClass("h-[13px]", "md:h-[26px]", "w-auto", "font-semibold");
       expect(svg.querySelector("rect")).toHaveAttribute("stroke-width", "1");
       expect(svg.querySelector("text")).toHaveTextContent(isPro ? "PRO" : "Upgrade to PRO");
       expect(svg.querySelector("text")).toHaveAttribute("font-size", "25");

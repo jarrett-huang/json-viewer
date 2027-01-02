@@ -23,9 +23,9 @@ function Frame({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 const inputClass =
-  "w-full rounded border border-powderBlue-200 bg-powderBlue-50 p-[12px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-powderBlue-400 dark:border-neutral-700 dark:bg-neutral-950 dark:focus-visible:outline-powderBlue-100";
+  "w-full rounded-control border border-powderBlue-200 bg-powderBlue-50 p-[12px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-powderBlue-400 dark:border-neutral-700 dark:bg-neutral-950 dark:focus-visible:outline-powderBlue-100";
 const buttonClass =
-  "rounded bg-sky-700 px-[16px] py-[12px] text-[14px] font-medium text-white hover:bg-sky-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-powderBlue-400 disabled:opacity-50 dark:focus-visible:outline-powderBlue-100";
+  "rounded-control bg-sky-700 px-[16px] py-[12px] text-[14px] font-medium text-white hover:bg-sky-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-powderBlue-400 disabled:opacity-50 dark:focus-visible:outline-powderBlue-100";
 function Purchase() {
   return (
     <>
@@ -37,7 +37,7 @@ function Purchase() {
           USD · one-time purchase
         </span>
       </p>
-      <div className="[&_button]:rounded [&_button]:bg-sky-700 [&_button]:px-[16px] [&_button]:py-[12px] [&_button]:text-[14px] [&_button]:font-medium [&_button]:text-white [&_button]:no-underline hover:[&_button]:bg-sky-800 focus-visible:[&_button]:outline focus-visible:[&_button]:outline-2 focus-visible:[&_button]:outline-offset-2 focus-visible:[&_button]:outline-powderBlue-400 [&_p:empty]:hidden [&_p]:mt-[12px] [&_p]:text-[14px]">
+      <div className="[&_button]:rounded-control [&_button]:bg-sky-700 [&_button]:px-[16px] [&_button]:py-[12px] [&_button]:text-[14px] [&_button]:font-medium [&_button]:text-white [&_button]:no-underline hover:[&_button]:bg-sky-800 focus-visible:[&_button]:outline focus-visible:[&_button]:outline-2 focus-visible:[&_button]:outline-offset-2 focus-visible:[&_button]:outline-powderBlue-400 [&_p:empty]:hidden [&_p]:mt-[12px] [&_p]:text-[14px]">
         <CheckoutButton />
       </div>
       <p className="text-[14px] text-slate-600 dark:text-neutral-400">
@@ -57,7 +57,7 @@ export function LicenseScreen() {
   return (
     <Frame title={isPro ? "Your PRO license" : "JSON Viewer PRO"}>
       {isPro ? (
-        <p className="rounded border border-powderBlue-200 bg-powderBlue-100/20 p-[16px] font-medium dark:border-neutral-700 dark:bg-neutral-900">
+        <p className="rounded-surface border border-powderBlue-200 bg-powderBlue-100/20 p-[16px] font-medium dark:border-neutral-700 dark:bg-neutral-900">
           PRO is enabled on this browser.
         </p>
       ) : (
@@ -103,7 +103,7 @@ export function LicenseScreen() {
       </section>
       <section
         aria-labelledby="activation-heading"
-        className="space-y-[16px] rounded-lg border border-powderBlue-200 bg-powderBlue-100/10 p-[20px] dark:border-neutral-800 dark:bg-neutral-900"
+        className="space-y-[16px] rounded-surface border border-powderBlue-200 bg-powderBlue-100/10 p-[20px] dark:border-neutral-800 dark:bg-neutral-900"
       >
         <h2 id="activation-heading" className="text-[18px] font-medium">
           {isPro ? "Manage your license" : "Already have a license?"}
@@ -146,7 +146,7 @@ export function LicenseScreen() {
             </button>
             <button
               type="button"
-              className="rounded border border-powderBlue-200 px-[16px] py-[12px] text-[14px] hover:bg-powderBlue-100/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-powderBlue-400 disabled:opacity-50 dark:border-neutral-700 dark:hover:bg-neutral-800"
+              className="rounded-control border border-powderBlue-200 px-[16px] py-[12px] text-[14px] hover:bg-powderBlue-100/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-powderBlue-400 disabled:opacity-50 dark:border-neutral-700 dark:hover:bg-neutral-800"
               disabled={busy}
               onClick={() => {
                 clearKey();
@@ -251,7 +251,7 @@ export function ThankYouScreen({
       {completion ? (
         <>
           <p>Your license key:</p>
-          <code className="block break-all rounded border p-[16px]">
+          <code className="block break-all rounded-control border p-[16px]">
             {completion.key}
           </code>
           <button

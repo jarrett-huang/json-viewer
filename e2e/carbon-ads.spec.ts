@@ -106,7 +106,7 @@ for (const width of [1366, 1920, 1024, 1023, 768, 375, 320]) {
       expect(ad!.y).toBeGreaterThanOrEqual(0);
       expect(ad!.x + ad!.width).toBeLessThanOrEqual(width);
       const editor = await page.locator(".JsonViewer").boundingBox();
-      const card = page.locator(".JsonViewer .rounded-xl");
+      const card = page.locator(".JsonViewer .rounded-surface");
       const boundary = (await card.boundingBox())!;
       expect(
         await page
@@ -216,7 +216,7 @@ for (const width of [1366, 1920, 1024, 1023, 768, 375, 320]) {
         const bottomGap = await page
           .locator(".carbon-ad")
           .evaluate((el) => innerHeight - el.getBoundingClientRect().bottom);
-        // rem sizing and document scroll rounding can contribute a subpixel.
+        // Document scroll rounding can contribute a subpixel.
         expect(bottomGap).toBeGreaterThanOrEqual(23);
         expect(bottomGap).toBeLessThanOrEqual(25);
         await expect(page.locator(".carbon-poweredby")).toBeVisible();

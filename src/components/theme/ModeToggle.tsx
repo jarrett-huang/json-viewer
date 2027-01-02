@@ -30,9 +30,9 @@ export default function ModeToggle() {
       onClick={() => setTheme(getNextThemeMode(theme))}
     >
       {resolvedTheme === "dark" ? (
-        <DarkModeOutlinedIcon className="nav-icon" style={{ height: "75%" }} />
+        <DarkModeOutlinedIcon className="nav-icon" viewBox="3 3 18 18" />
       ) : (
-        <LightModeIcon className="nav-icon" style={{ height: "75%" }} />
+        <LightModeIcon className="nav-icon" viewBox="1 1 22 22" />
       )}
       {theme === "system" && <span className="theme-auto-indicator">A</span>}
     </button>

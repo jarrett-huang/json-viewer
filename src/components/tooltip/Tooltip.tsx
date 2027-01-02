@@ -1,3 +1,4 @@
+import radii from "@/styles/radii.json";
 import { styled } from "@mui/material";
 import { default as MuiTooltip } from "@mui/material/Tooltip";
 import { TooltipProps, tooltipClasses } from "@mui/material/Tooltip";
@@ -22,10 +23,11 @@ export const Tooltip = styled(
   ({ theme, fontSize, backgroundColor, fontColor, padding }) => ({
     [`& .${tooltipClasses.tooltip}`]: {
       boxShadow: theme.shadows[1],
-      fontSize: fontSize ?? "0.4rem",
+      borderRadius: radii.compact,
+      fontSize: fontSize ?? "13px",
       // 768px = tailwind "md"
-      "@media (max-width:768px)": {
-        fontSize: "1rem",
+      "@media (max-width:767px)": {
+        fontSize: fontSize ?? "16px",
       },
       userSelect: "none",
       backgroundColor: backgroundColor,

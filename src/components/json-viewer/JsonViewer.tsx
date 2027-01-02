@@ -105,7 +105,7 @@ function JsonViewer({ createNotification }: WithNotification) {
     const isInEditView = viewType === "edit";
     return (
       <>
-        <div className="relative flex-1 overflow-hidden rounded-xl shadow-subtle dark:shadow-subtleWhite">
+        <div className="relative flex-1 overflow-hidden rounded-surface shadow-subtle dark:shadow-subtleWhite">
           <div className="absolute h-full w-full" hidden={!isInEditView}>
             <JsonViewerEditor
               currentText={currentText}
@@ -213,8 +213,8 @@ function JsonViewer({ createNotification }: WithNotification) {
   }
 
   return (
-    <div className="JsonViewer flex w-full flex-1 flex-col bg-powderBlue-50 px-2 pb-2 dark:bg-neutral-950">
-      <div className="view-switcher flex h-14 w-full md:h-8">
+    <div className="JsonViewer flex min-h-0 w-full flex-1 flex-col bg-powderBlue-50 px-2 pb-2 dark:bg-neutral-950">
+      <div className="view-switcher flex h-14 w-full shrink-0 md:h-16">
         <div
           className="buttons relative w-full justify-center"
           role="tablist"
@@ -248,7 +248,7 @@ function JsonViewer({ createNotification }: WithNotification) {
             Edit
           </button>
           {!isDefaultText && (
-            <div className="invisible absolute bottom-0 right-0 whitespace-nowrap text-[1rem] font-normal text-powderBlue-600 opacity-50 dark:text-slate-200 md:visible md:text-[0.5rem]">
+            <div className="invisible absolute bottom-0 right-0 whitespace-nowrap text-[16px] font-normal text-powderBlue-600 opacity-50 dark:text-slate-200 md:visible">
               {textSize.toLocaleString()}
               <span className="select-none"> characters</span>
             </div>

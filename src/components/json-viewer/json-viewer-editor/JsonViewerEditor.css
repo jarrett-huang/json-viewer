@@ -11,7 +11,7 @@
 }
 
 .JsonViewerEditor .monaco-scrollable-element > .scrollbar > .slider {
-  border-radius: 999px;
+  border-radius: theme("borderRadius.full");
   background: rgba(100, 116, 139, 0.3);
 }
 

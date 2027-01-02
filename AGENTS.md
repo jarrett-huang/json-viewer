@@ -123,6 +123,24 @@ e2e/                             Playwright end-to-end coverage
 - Large arrays are chunked into 100-item groups to keep tree expansion responsive.
 - Expand-all is intentionally disabled for very large trees.
 
+## Styling
+
+- Use CSS pixel sizes for typography, spacing, radii, icons, and controls. The
+  Tailwind sizing scales are converted to pixels in `tailwind.config.js`.
+- Never tie the root font size or text sizes to viewport units. Use the 768px
+  breakpoint for explicit mobile control adjustments instead of scaling the UI.
+- Keep percentages, flex/grid fractions, and viewport heights for fluid layout;
+  keep unitless line heights and font-relative tracking for typography. These
+  express relationships rather than scaling the entire interface.
+- Border radii live in `src/styles/radii.json`: `control` (8px) for buttons,
+  inputs, focus outlines, and tree highlights; `surface` (12px) for cards and
+  panels; `compact` (4px) for inline code and tooltips; `full`/`circle` for pills
+  and circular shapes. Use semantic Tailwind utilities or CSS `theme()` lookups,
+  and import the same tokens for inline styles and email HTML. Avoid breakpoint
+  overrides and one-off radius values. SVG badge arcs follow their viewBox geometry.
+- Editor and tree content fill the remaining space with flex layout. Do not
+  duplicate toolbar sizes in height calculations.
+
 ## Testing Guidance
 
 - Use Jest for utility, component, and CUJ regression tests.

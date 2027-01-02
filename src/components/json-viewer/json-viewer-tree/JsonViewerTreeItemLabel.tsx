@@ -227,7 +227,7 @@ function JsonViewerTreeItemLabel(props: JsonViewerTreeItemLabelProps) {
         {isEditingKey ? (
           <input
             aria-label={`Edit key ${props.name}`}
-            className="rounded border border-gray-300 bg-white px-1 text-black outline-none dark:border-gray-600 dark:bg-neutral-800 dark:text-white"
+            className="rounded-control border border-gray-300 bg-white px-1 text-black outline-none dark:border-gray-600 dark:bg-neutral-800 dark:text-white"
             value={editedKey}
             onChange={(e) => setEditedKey(e.target.value)}
             onKeyDown={(e) => {
@@ -247,7 +247,7 @@ function JsonViewerTreeItemLabel(props: JsonViewerTreeItemLabelProps) {
                 : "text-slate-800 dark:text-offWhite"
             } ${
               props.isKeyEditable
-                ? "cursor-pointer hover:rounded hover:bg-black/5 hover:dark:bg-white/10"
+                ? "cursor-pointer hover:rounded-control hover:bg-black/5 hover:dark:bg-white/10"
                 : "cursor-default"
             }`}
             role={props.isKeyEditable ? "button" : undefined}
@@ -270,7 +270,7 @@ function JsonViewerTreeItemLabel(props: JsonViewerTreeItemLabelProps) {
           (isEditingValue ? (
             <input
               aria-label={`Edit value for ${props.name}`}
-              className="ml-1 flex-1 rounded border border-gray-300 bg-white px-1 text-black outline-none dark:border-gray-600 dark:bg-neutral-800 dark:text-white"
+              className="ml-1 flex-1 rounded-control border border-gray-300 bg-white px-1 text-black outline-none dark:border-gray-600 dark:bg-neutral-800 dark:text-white"
               value={editedValue}
               onChange={(e) => setEditedValue(e.target.value)}
               onKeyDown={(e) => {
@@ -286,7 +286,7 @@ function JsonViewerTreeItemLabel(props: JsonViewerTreeItemLabelProps) {
             <div
               className={`label-value text-gray-700 dark:text-powderBlue-100 ${
                 props.isValueEditable
-                  ? "cursor-pointer hover:rounded hover:bg-black/5 hover:dark:bg-white/10"
+                  ? "cursor-pointer hover:rounded-control hover:bg-black/5 hover:dark:bg-white/10"
                   : "cursor-default"
               }`}
               role={props.isValueEditable ? "button" : undefined}

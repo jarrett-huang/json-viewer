@@ -1,5 +1,25 @@
 /** @type {import('tailwindcss').Config} */
 const plugin = require("tailwindcss/plugin");
+const defaultTheme = require("tailwindcss/defaultTheme");
+const radii = require("./src/styles/radii.json");
+
+// Keep Tailwind's familiar scale, expressed in CSS pixels so component geometry
+// does not depend on the root font size. Browser zoom still scales the whole UI.
+function pixelSizes(value) {
+  if (typeof value === "function") {
+    return (...args) => pixelSizes(value(...args));
+  }
+  if (typeof value === "string") {
+    return value.replace(
+      /(-?[\d.]+)rem\b/g,
+      (_, size) => `${Number(size) * 16}px`,
+    );
+  }
+  if (Array.isArray(value)) return value.map(pixelSizes);
+  return Object.fromEntries(
+    Object.entries(value).map(([key, size]) => [key, pixelSizes(size)]),
+  );
+}
 
 module.exports = {
   content: [
@@ -9,6 +29,12 @@ module.exports = {
     "./pro/**/*.{js,ts,jsx,tsx,mdx}",
   ],
   theme: {
+    spacing: pixelSizes(defaultTheme.spacing),
+    fontSize: pixelSizes(defaultTheme.fontSize),
+    lineHeight: pixelSizes(defaultTheme.lineHeight),
+    borderRadius: { none: "0px", ...radii },
+    maxWidth: pixelSizes(defaultTheme.maxWidth),
+    columns: pixelSizes(defaultTheme.columns),
     extend: {
       backgroundImage: {
         "gradient-radial": "radial-gradient(var(--tw-gradient-stops))",

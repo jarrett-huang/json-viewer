@@ -29,8 +29,8 @@ function StatusCard({
 }: StatusCardProps) {
   const sizeClassName =
     size === "compact"
-      ? "max-w-[260px] rounded-2xl p-4"
-      : "max-w-[360px] rounded-3xl p-5 md:rounded-2xl";
+      ? "max-w-[260px] rounded-surface p-4"
+      : "max-w-[360px] rounded-surface p-5";
   const surfaceClassName =
     surface === "muted"
       ? "bg-white/60 ring-1 ring-slate-950/[0.06] shadow-sm dark:bg-white/[0.03] dark:ring-white/[0.08]"
@@ -55,7 +55,7 @@ function StatusCard({
       aria-label={ariaLabel}
     >
       {eyebrow && (
-        <p className="text-[40px] font-bold uppercase tracking-[0.22em] text-slate-500 dark:text-slate-400">
+        <p className="text-[40px] font-bold uppercase tracking-[8.8px] text-slate-500 dark:text-slate-400">
           {eyebrow}
         </p>
       )}

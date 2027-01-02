@@ -534,7 +534,7 @@ function JsonViewerEditor({
         tabIndex={-1}
         onChange={handleFileUpload}
       />
-      <div className="h-[calc(100%-3rem)] w-full overflow-visible overscroll-x-contain md:h-[calc(100%-1.5rem)]">
+      <div className="min-h-0 w-full flex-1 overflow-visible overscroll-x-contain">
         {isMonacoReady ? (
           <MonacoEditor
             height="100%"

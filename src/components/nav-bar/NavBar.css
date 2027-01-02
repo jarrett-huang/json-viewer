@@ -4,6 +4,7 @@
   .NavBar {
     @apply shadow-subtle bg-powderBlue-50 bg-opacity-75 dark:bg-neutral-950 dark:text-offWhite dark:shadow-subtleWhite;
 
+    flex-shrink: 0;
     z-index: 1;
     backdrop-filter: blur(5px);
   }
@@ -34,7 +35,10 @@
   }
 
   .NavBar .nav-icon-button {
-    margin: 0 0.5rem;
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    margin: 0 2px;
     opacity: 0.5;
   }
 
@@ -43,16 +47,19 @@
   }
 
   .NavBar .nav-icon {
-    font-size: 1.6rem;
+    /* Per-icon viewBoxes remove MUI's differing internal whitespace. */
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
   }
 
   .NavBar .theme-auto-indicator {
-    font-size: 0.45rem;
+    font-size: 10px;
     line-height: 1;
     font-weight: 700;
     position: absolute;
-    right: -0.12rem;
-    bottom: -0.1rem;
+    right: -1px;
+    bottom: -2px;
     opacity: 0.75;
   }
 
@@ -62,7 +69,7 @@
   .expanded-content a:focus-visible {
     outline: 2px solid var(--focus-ring-color);
     outline-offset: 2px;
-    border-radius: 0.25rem;
+    border-radius: theme("borderRadius.control");
   }
 
   @media (max-width: 767px) {
@@ -73,12 +80,9 @@
 
   @media (min-width: 768px) {
     .NavBar .nav-icon-button {
-      margin: 0 0.25rem;
+      margin: 0 6px;
     }
 
-    .NavBar .nav-icon {
-      font-size: 0.9rem;
-    }
   }
 
   .expanded-content {
@@ -101,11 +105,11 @@
     text-align: left;
     min-height: 0;
     overflow-y: auto;
-    font-size: 3vmin;
+    font-size: 24px;
   }
 
   .expanded-content .content .title {
-    font-size: 6vmin;
+    font-size: 48px;
     font-weight: 500;
   }
 
@@ -126,31 +130,31 @@
 
   .expanded-content .content code {
     white-space: break-spaces;
-    font-size: 2.5vmin;
+    font-size: 20px;
     user-select: text;
     cursor: auto;
   }
 
   .expanded-content .content p {
     display: block;
-    margin-block-start: 1em;
-    margin-block-end: 1em;
+    margin-block-start: 24px;
+    margin-block-end: 24px;
     margin-inline-start: 0;
     margin-inline-end: 0;
   }
 
-  @media (max-width: 800px) {
+  @media (max-width: 767px) {
     .expanded-content .content {
-      font-size: 6vmin;
+      font-size: 24px;
       text-align: center;
     }
 
     .expanded-content .content .title {
-      font-size: 8vmin;
+      font-size: 32px;
     }
 
     .expanded-content .content code {
-      font-size: 5vmin;
+      font-size: 20px;
       text-align: left;
     }
   }

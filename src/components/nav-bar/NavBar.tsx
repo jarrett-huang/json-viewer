@@ -142,7 +142,7 @@ export default function NavBar({
             aria-label="Go back"
             onClick={() => window.history.back()}
           >
-            <ArrowBackIcon className="nav-icon" style={{ height: "85%" }} />
+            <ArrowBackIcon className="nav-icon" viewBox="4 4 16 16" />
           </button>
         )}
         {isActionVisible("forward") && (
@@ -152,7 +152,7 @@ export default function NavBar({
             aria-label="Go forward"
             onClick={() => window.history.forward()}
           >
-            <ArrowForwardIcon className="nav-icon" style={{ height: "85%" }} />
+            <ArrowForwardIcon className="nav-icon" viewBox="4 4 16 16" />
           </button>
         )}
         {isActionVisible("share") && (
@@ -164,7 +164,7 @@ export default function NavBar({
               setOnShare(Date.now());
             }}
           >
-            <ShareIcon className="nav-icon" style={{ height: "75%" }} />
+            <ShareIcon className="nav-icon" viewBox="2 2 20 20" />
           </button>
         )}
         {isActionVisible("themeToggle") && <ModeToggle />}
@@ -177,7 +177,7 @@ export default function NavBar({
             aria-controls="navbar-expanded-panel"
             onClick={() => expand(!expanded)}
           >
-            <MoreHorizIcon className="nav-icon" style={{ height: "100%" }} />
+            <MoreHorizIcon className="nav-icon" viewBox="4 4 16 16" />
           </button>
         )}
       </>
@@ -186,7 +186,7 @@ export default function NavBar({
 
   return (
     <>
-      <nav className="NavBar h-12 md:h-6" data-expanded={expanded}>
+      <nav className="NavBar h-12" data-expanded={expanded}>
         <ul className="flex h-full w-full items-center justify-between">
           <li className="p-2">
             {/* A full navigation intentionally resets the editor and its history. */}
@@ -224,7 +224,7 @@ export default function NavBar({
           role="dialog"
           aria-modal="true"
           aria-label="JSON viewer information"
-          className="expanded-content fixed inset-0 flex h-[100svh] w-[100dvw] flex-col overflow-hidden"
+          className="expanded-content fixed inset-0 flex h-[100svh] w-full flex-col overflow-hidden"
         >
           <div className="flex w-full justify-end pr-5 pt-5">
             <button

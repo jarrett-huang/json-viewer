@@ -191,7 +191,7 @@ for (const viewport of [
       const bounds = await banner.boundingBox();
       const editor = await page.locator(".monaco-editor").first().boundingBox();
       // Monaco rounds its internal canvas width down to whole pixels; compare
-      // the actual editor container for the app's fractional rem-based inset.
+      // the actual editor container for the app's inset.
       const editorContainer = await page
         .locator(".JsonViewerEditor")
         .boundingBox();

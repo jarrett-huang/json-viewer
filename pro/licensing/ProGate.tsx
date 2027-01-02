@@ -48,7 +48,7 @@ export function ProGate({ children }: { children: ReactNode }) {
   const { isPro } = usePro();
   if (isPro) return <>{children}</>;
   return (
-    <section className="rounded-xl border p-6" aria-label="PRO upgrade">
+    <section className="rounded-surface border p-6" aria-label="PRO upgrade">
       <h2 className="text-xl font-bold">Unlock this PRO feature</h2>
       <p className="my-3">
         PRO is a {PRO_PRICE_DISPLAY} one-time add-on. All existing JSON tools
