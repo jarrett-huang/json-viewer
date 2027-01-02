@@ -33,6 +33,11 @@ const enabled =
       process.env.NEXT_PUBLIC_CARBON_PLACEMENT
   );
 
+function mobileEditorBottom({ width, height }: { width: number; height: number }) {
+  // JsonViewer's pb-2 is 0.5rem, and the root font size is 4vmin.
+  return height - Math.min(width, height) * 0.02;
+}
+
 for (const pro of [false, true]) {
   test(`Carbon network boundary (${pro ? "saved Pro" : "free"})`, async ({
     page,
@@ -268,7 +273,7 @@ for (const width of [1366, 1920, 1024, 1023, 768, 390, 375, 320]) {
         const bottomCard = (await card.boundingBox())!;
         expect(bottomCard.height).toBeCloseTo(boundary.height, 1);
         expect(
-          Math.abs(bottomCard.y + bottomCard.height - height)
+          Math.abs(bottomCard.y + bottomCard.height - mobileEditorBottom({ width, height }))
         ).toBeLessThanOrEqual(1);
         await expect(page.locator(".carbon-ad")).not.toBeInViewport();
         await expect(page.locator(".NavBar")).not.toBeInViewport();
@@ -341,7 +346,7 @@ test.describe("Carbon in a touch viewport", () => {
         .poll(async () => Math.abs((await tabs.boundingBox())!.y))
         .toBeLessThanOrEqual(1);
       const { y, height } = (await card.boundingBox())!;
-      expect(Math.abs(y + height - page.viewportSize()!.height))
+      expect(Math.abs(y + height - mobileEditorBottom(page.viewportSize()!)))
         .toBeLessThanOrEqual(1);
     };
     if (browserName === "chromium") {

@@ -40,7 +40,6 @@
 
   .editor-workspace:has(> .carbon-ad) > .JsonViewer {
     flex: 0 0 100dvh;
-    padding-bottom: 0;
     scroll-snap-align: start;
   }
 
