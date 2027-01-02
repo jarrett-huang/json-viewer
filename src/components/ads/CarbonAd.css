@@ -11,8 +11,9 @@
     justify-content: flex-start;
   }
   .editor-workspace:has(.carbon-ad) > .JsonViewer {
-    /* Keep the controls and some editing space for unusually tall creatives. */
-    min-height: 8rem;
+    /* Reserve space for the editor toolbar, tabs, bottom padding, and one
+       line of editing even if an unusually tall creative forces scrolling. */
+    min-height: calc(3rem + 96px);
   }
   .editor-workspace:has(.carbon-ad) .view-switcher {
     flex-shrink: 0;
