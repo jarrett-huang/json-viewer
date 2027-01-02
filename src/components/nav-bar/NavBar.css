@@ -2,8 +2,8 @@
 
 @layer components {
   :root {
-    /* 48px at the fixed 16px root size; fits the 32px nav icon buttons. */
-    --navbar-height: 3rem;
+    /* Fixed px so root-font changes cannot scale the navbar. */
+    --navbar-height: 48px;
   }
 
   .NavBar {

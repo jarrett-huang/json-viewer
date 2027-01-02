@@ -36,7 +36,7 @@
   /* Snap to the ad itself so its area tracks the creative as it loads. */
   .editor-workspace > .carbon-ad {
     scroll-snap-align: start;
-    scroll-margin-top: calc(var(--navbar-height) + 0.5rem);
+    scroll-margin-top: calc(var(--navbar-height) + 8px);
   }
 
   .editor-workspace:has(> .carbon-ad) > .JsonViewer {
