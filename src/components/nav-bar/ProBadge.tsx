@@ -24,7 +24,7 @@ export default function ProBadge({
   // Chromium, app font at 600 / 25px: text widths 52.075 and 191.300.
   // Add 13.5 units of padding and a 1-unit border on each side.
   const width = isPro ? 81.075 : 220.3;
-  // SVG height: 29px at the reference root font-size of 36px.
+  // Use a compact badge on mobile and a 26px badge on desktop.
 
   return (
     <Link
@@ -40,7 +40,7 @@ export default function ProBadge({
         viewBox={`0 0 ${width} 29`}
         aria-hidden="true"
         focusable="false"
-        className="block h-[0.8055555556rem] w-auto font-semibold"
+        className="block h-[13px] md:h-[26px] w-auto font-semibold"
       >
         <rect
           x="0.5"

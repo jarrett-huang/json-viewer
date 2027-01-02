@@ -36,7 +36,8 @@ const JsonViewerTreeItem = styled((props: JsonViewerTreeItemProps) => (
     },
   },
   [`& .${treeItemClasses.groupTransition}`]: {
-    paddingLeft: "0.7rem",
+    paddingLeft: "22px",
+    "@media (max-width: 767px)": { paddingLeft: "11px" },
     borderLeft: `1px dashed ${alpha(theme.palette.text.primary, 0.4)}`,
   },
 }));

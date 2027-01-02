@@ -33,9 +33,9 @@ const enabled =
       process.env.NEXT_PUBLIC_CARBON_PLACEMENT
   );
 
-function mobileEditorBottom({ width, height }: { width: number; height: number }) {
-  // JsonViewer's pb-2 is 0.5rem, and the root font size is 4vmin.
-  return height - Math.min(width, height) * 0.02;
+function mobileEditorBottom({ height }: { width: number; height: number }) {
+  // JsonViewer's pb-2 is 0.5rem, and the root font size is fixed at 16px.
+  return height - 8;
 }
 
 async function stickyNavbarHeight(page: Page) {
@@ -127,7 +127,7 @@ for (const width of [1366, 1920, 1024, 1023, 768, 390, 375, 320]) {
       expect(ad!.y).toBeGreaterThanOrEqual(0);
       expect(ad!.x + ad!.width).toBeLessThanOrEqual(width);
       const editor = await page.locator(".JsonViewer").boundingBox();
-      const card = page.locator(".JsonViewer .rounded-xl");
+      const card = page.locator(".JsonViewer .rounded-surface");
       const boundary = (await card.boundingBox())!;
       expect(
         await page
@@ -360,7 +360,7 @@ test.describe("Carbon in a touch viewport", () => {
     await expect(page.locator("html")).toHaveCSS("scroll-behavior", "auto");
 
     const tabs = page.locator(".view-switcher");
-    const card = page.locator(".JsonViewer > .rounded-xl");
+    const card = page.locator(".JsonViewer > .rounded-surface");
     const expectBottom = async () => {
       const navHeight = await stickyNavbarHeight(page);
       await expect
@@ -457,7 +457,7 @@ for (const failure of ["blocked", "unfilled"]) {
     });
     await page.goto("/");
     const rail = page.locator(".carbon-ad");
-    const card = page.locator(".JsonViewer > .rounded-xl");
+    const card = page.locator(".JsonViewer > .rounded-surface");
     const banner = page.getByRole("complementary", { name: "Support JSON Viewer" });
     if (failure === "unfilled") {
       await expect(page.locator("#carbonads")).toBeAttached();

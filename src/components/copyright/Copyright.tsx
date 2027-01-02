@@ -26,7 +26,7 @@ function LegalLinks({ compact = false }: { compact?: boolean }) {
 
 function Copyright() {
   return (
-    <footer className="flex h-36 w-full max-w-6xl shrink-0 items-center justify-center self-center px-10 text-[15px] text-mono-800 dark:text-mono-500 md:h-16 md:justify-end">
+    <footer className="flex h-36 w-full max-w-6xl shrink-0 items-center justify-center self-center px-10 text-[15px] text-mono-800 dark:text-mono-500 md:h-auto md:justify-end md:px-16 md:py-6">
       <div className="hidden flex-col items-end justify-end gap-1 md:flex">
         <div className="flex flex-wrap justify-end gap-1">
           <span>Copyright © {new Date().getFullYear()}</span>

@@ -36,7 +36,7 @@
   /* Snap to the ad itself so its area tracks the creative as it loads. */
   .editor-workspace > .carbon-ad {
     scroll-snap-align: start;
-    scroll-margin-top: calc(var(--navbar-height) + 0.5rem);
+    scroll-margin-top: calc(var(--navbar-height) + 8px);
   }
 
   .editor-workspace:has(> .carbon-ad) > .JsonViewer {
@@ -63,11 +63,11 @@
   flex: 0 0 auto;
   flex-direction: column;
   align-self: start;
-  width: calc(100% - 1rem);
-  margin: 0.5rem;
+  width: calc(100% - 16px);
+  margin: 8px;
   padding: 8px 12px 20px;
   border: 1px solid var(--ad-border);
-  border-radius: 12px;
+  border-radius: theme("borderRadius.surface");
   overflow: visible;
   background: var(--ad-background);
   color: var(--ad-text);
@@ -208,7 +208,7 @@
     grid-column: 1 / -1;
     grid-row: 1;
   }
-  .editor-workspace:not([data-carbon-unfilled]):has(.carbon-ad) .JsonViewer > .rounded-xl {
+  .editor-workspace:not([data-carbon-unfilled]):has(.carbon-ad) .JsonViewer > .rounded-surface {
     grid-column: 1;
     grid-row: 2;
     min-width: 0;

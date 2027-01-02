@@ -74,11 +74,11 @@ export default function Pwa() {
   return (
     <aside
       aria-label="Install JSON Viewer"
-      className="fixed bottom-4 left-4 z-40 flex items-center gap-3 rounded-xl border border-slate-200 bg-[#fdfeff] px-4 py-2 text-[14px] text-slate-600 shadow-sm dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300"
+      className="fixed bottom-4 left-4 z-40 flex items-center gap-3 rounded-surface border border-slate-200 bg-[#fdfeff] px-4 py-2 text-[14px] text-slate-600 shadow-sm dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300"
     >
       <button
         type="button"
-        className="rounded px-1 py-1 hover:text-slate-950 dark:hover:text-white"
+        className="rounded-control px-1 py-1 hover:text-slate-950 dark:hover:text-white"
         onClick={async () => {
           dismiss();
           try {
@@ -94,7 +94,7 @@ export default function Pwa() {
       <button
         type="button"
         aria-label="Dismiss install suggestion"
-        className="rounded px-1 py-1 text-[12px] opacity-70 hover:opacity-100"
+        className="rounded-control px-1 py-1 text-[12px] opacity-70 hover:opacity-100"
         onClick={dismiss}
       >
         Dismiss

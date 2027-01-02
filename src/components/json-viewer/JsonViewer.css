@@ -6,7 +6,7 @@
   }
 
   .view-switcher-button {
-    @apply shadow-subtle w-[5rem] cursor-pointer select-none rounded-2xl p-[0.2rem] text-center text-lg text-powderBlue-600 hover:bg-powderBlue-300 hover:text-offWhite dark:text-slate-200 dark:shadow-none dark:hover:bg-powderBlue-500 md:w-[3rem] md:p-[0.1rem] md:text-xs;
+    @apply shadow-subtle w-[80px] cursor-pointer select-none rounded-full p-[3px] text-center text-lg text-powderBlue-600 hover:bg-powderBlue-300 hover:text-offWhite dark:text-slate-200 dark:shadow-none dark:hover:bg-powderBlue-500 md:w-[96px] md:text-[24px] md:leading-[32px];
     @apply selected:bg-powderBlue-400 selected:text-offWhite dark:selected:bg-powderBlue-600;
 
     border: none;
@@ -18,9 +18,9 @@
     outline-offset: 2px;
   }
 
-  @media (max-width: 800px) {
+  @media (max-width: 767px) {
     .JsonViewer {
-      font-size: 1rem;
+      font-size: 16px;
     }
   }
 }

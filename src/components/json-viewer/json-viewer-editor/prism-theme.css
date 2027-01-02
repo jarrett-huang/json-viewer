@@ -27,7 +27,7 @@
   }
 
   pre > code[class*="language-"] {
-    font-size: 1em;
+    font-size: inherit;
   }
 
   pre[class*="language-"]::-moz-selection,
@@ -48,15 +48,15 @@
 
   /* Code blocks */
   pre[class*="language-"] {
-    padding: 1em;
-    margin: 0.5em 0;
+    padding: 14px;
+    margin: 7px 0;
     overflow: auto;
   }
 
   /* Inline code */
   :not(pre) > code[class*="language-"] {
-    padding: 0.1em;
-    border-radius: 0.3em;
+    padding: 1.4px;
+    border-radius: theme("borderRadius.compact");
   }
 
   .token.comment,
@@ -151,8 +151,8 @@
   }
 
   pre > code.highlight {
-    outline: 0.4em solid #896724;
-    outline-offset: 0.4em;
+    outline: 5.6px solid #896724;
+    outline-offset: 5.6px;
   }
 
   textarea::selection {

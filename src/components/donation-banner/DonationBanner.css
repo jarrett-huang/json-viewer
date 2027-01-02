@@ -10,13 +10,11 @@
     flex-shrink: 0;
     align-items: center;
     gap: 8px;
-    /* Match the editor's px-2 inset, which scales with the app's root font size. */
-    /* The 2rem toolbar centers 1.2rem tabs, leaving 0.4rem above them.
-       Match that space above the banner to center it between navbar and tabs. */
-    margin: 0.4rem 0.5rem 0;
+    /* Match the editor's 8px inset and center between navbar and tabs. */
+    margin: 13px 8px 0;
     padding: 3px 8px 3px 14px;
     border-width: 1px;
-    border-radius: 12px;
+    border-radius: theme("borderRadius.surface");
     font-size: 14px;
     line-height: 20px;
   }
@@ -50,7 +48,7 @@
     min-width: 0;
     text-align: left;
     font-weight: 500;
-    letter-spacing: 0.01em;
+    letter-spacing: 0.14px;
   }
 
   .donation-banner a {
@@ -63,9 +61,9 @@
     font-size: 12px;
     line-height: 16px;
     border-width: 1px;
-    border-radius: 8px;
+    border-radius: theme("borderRadius.control");
     font-weight: 500;
-    letter-spacing: 0.015em;
+    letter-spacing: 0.18px;
     text-decoration: none;
     white-space: nowrap;
   }
@@ -78,7 +76,7 @@
     justify-content: center;
     width: 32px;
     height: 32px;
-    border-radius: 50%;
+    border-radius: theme("borderRadius.circle");
   }
 
   .donation-banner-dismiss-circle {
@@ -88,7 +86,7 @@
     justify-content: center;
     width: 32px;
     height: 32px;
-    border-radius: 50%;
+    border-radius: theme("borderRadius.circle");
   }
 
   .donation-banner button:hover .donation-banner-dismiss-circle {
@@ -107,8 +105,8 @@
 
   @media (max-width: 767px) {
     .donation-banner {
-      /* Mobile toolbar: (3.5rem row - 2.15rem tabs) / 2. */
-      margin-top: 0.675rem;
+      /* Mobile tab row: (56px - 34px) / 2. */
+      margin-top: 11px;
       padding: 6px 6px 6px 12px;
       font-size: 13.5px;
       line-height: 19px;

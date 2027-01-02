@@ -1,3 +1,5 @@
+import radii from "../../src/styles/radii.json";
+
 function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (character) => {
     const entities: Record<string, string> = {
@@ -27,11 +29,11 @@ export function licenseEmailHtml(key: string): string {
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color: #f5f5f5;">
     <tr>
       <td align="center" style="padding: 32px 16px;">
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width: 100%; max-width: 600px; table-layout: fixed; background-color: #ffffff; border: 1px solid #e1e1e1; border-radius: 12px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width: 100%; max-width: 600px; table-layout: fixed; background-color: #ffffff; border: 1px solid #e1e1e1; border-radius: ${radii.surface};">
           <tr>
             <td style="padding: 32px 24px 24px;">
               <span style="font-size: 22px; font-weight: 700; color: #2a2a2a;">jsonviewer.io</span>
-              <span style="display: inline-block; margin-left: 8px; padding: 3px 8px; border: 1px solid #2a2a2a; border-radius: 6px; font-size: 12px; font-weight: 700; vertical-align: middle;">PRO</span>
+              <span style="display: inline-block; margin-left: 8px; padding: 3px 8px; border: 1px solid #2a2a2a; border-radius: ${radii.full}; font-size: 12px; font-weight: 700; vertical-align: middle;">PRO</span>
             </td>
           </tr>
           <tr>
@@ -40,13 +42,13 @@ export function licenseEmailHtml(key: string): string {
               <p style="margin: 0 0 24px; font-size: 16px; line-height: 1.6;">Thank you for choosing JSON Viewer PRO. Activate your license for ad-free JSON Viewer.</p>
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width: 100%; table-layout: fixed;">
                 <tr>
-                  <td style="padding: 16px; background-color: #f5f5f5; border: 1px solid #e1e1e1; border-radius: 6px; font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New', monospace; font-size: 14px; line-height: 1.6; word-break: break-all; overflow-wrap: anywhere;">${escapeHtml(key)}</td>
+                  <td style="padding: 16px; background-color: #f5f5f5; border: 1px solid #e1e1e1; border-radius: ${radii.control}; font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New', monospace; font-size: 14px; line-height: 1.6; word-break: break-all; overflow-wrap: anywhere;">${escapeHtml(key)}</td>
                 </tr>
               </table>
               <table role="presentation" cellpadding="0" cellspacing="0" style="margin: 24px 0;">
                 <tr>
-                  <td align="center" style="background-color: #318e99; border-radius: 6px;">
-                    <a href="https://jsonviewer.io/pro" style="display: inline-block; padding: 14px 20px; border: 1px solid #318e99; border-radius: 6px; color: #ffffff; font-size: 16px; font-weight: 700; text-decoration: none;">Activate your license</a>
+                  <td align="center" style="background-color: #318e99; border-radius: ${radii.control};">
+                    <a href="https://jsonviewer.io/pro" style="display: inline-block; padding: 14px 20px; border: 1px solid #318e99; border-radius: ${radii.control}; color: #ffffff; font-size: 16px; font-weight: 700; text-decoration: none;">Activate your license</a>
                   </td>
                 </tr>
               </table>

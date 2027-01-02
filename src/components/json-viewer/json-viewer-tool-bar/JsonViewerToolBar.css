@@ -9,14 +9,14 @@
   .JsonViewerToolBar {
     @apply flex flex-row overflow-y-hidden overflow-x-auto;
     @apply items-center pl-4;
-    @apply h-12 md:h-6 mx-4 md:mx-0;
+    @apply h-12 shrink-0 mx-4 md:mx-0;
   }
 
   .JsonViewerToolBar .tool-bar-button {
     @apply flex flex-row items-center;
-    @apply border-none rounded-lg md:rounded px-2 py-[0.1rem];
+    @apply border-none rounded-control px-2 py-[3px];
     @apply text-center cursor-pointer select-none whitespace-nowrap;
-    @apply mx-[0.5rem] md:mx-[5px];
+    @apply mx-[8px] md:mx-[5px];
   }
 
   .JsonViewerToolBar .tool-bar-button:focus-visible {
@@ -25,12 +25,12 @@
   }
 
   .JsonViewerToolBar svg {
-    @apply ml-[-0.2rem] mr-[0.1rem];
-    @apply h-3.5 md:h-2.5;
-    @apply w-3.5 md:w-2.5;
+    @apply ml-[-3px] mr-[2px];
+    @apply h-5;
+    @apply w-5;
   }
 
   .JsonViewerToolBar .tool-bar-button-label {
-    @apply font-medium lowercase text-[1rem] md:text-[0.6rem];
+    @apply font-medium lowercase text-[16px] md:text-[19px];
   }
 }
