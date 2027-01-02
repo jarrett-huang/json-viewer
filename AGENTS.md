@@ -102,19 +102,22 @@ e2e/                             Playwright end-to-end coverage
 - The one static Carbon unit sits at the top right beside the editor at desktop
   widths >=1024px, preserving editor height and leaving its controls unobstructed.
   On narrower screens with an ad, the document snaps between the initial
-  navbar and ad view and a 100dvh editor view with Edit/View at the top.
-  The navbar scrolls with the ad. The ad's top must stay within
-  3x the viewport height from the page top. No sticky behavior, refresh,
-  other ad network, or hidden Carbon attribution. Confirm placement with Carbon:
+  ad view and an editor workspace sized to 100dvh minus the sticky navbar.
+  Edit/View snaps directly below the navbar. The ad stays in normal flow and
+  its top must stay within 3x the viewport height from the page top. No ad
+  refresh, other ad network, or hidden Carbon attribution. Confirm placement and the
+  desktop unfilled-slot support banner with Carbon:
   https://www.carbonads.net/placement-policy (1366x768 initial visibility).
 - The ad waits for saved-license restoration. Pro and cached-valid licenses
   (including those awaiting revalidation) load no ad code. Storage read failure
   suppresses ads conservatively. Existing requests made before a free user upgrades
   cannot be undone; upgrading removes the slot and cancels pending insertion.
-- The donation banner remains implemented but is not mounted whenever the ads
-  flag is true, even with missing IDs or for Pro. Flag off restores its existing
-  dismissal behavior. This keeps the personal donation promotion out of the
-  Carbon layout. Text-only footer links remain ordinary in-house links.
+- For eligible free users on desktop, a script error or five seconds without a
+  creative collapses the rail and shows the donation banner, respecting saved
+  dismissal. A creative takes precedence, including a late fill, and the tag is
+  inserted once per page load. On mobile, an unfilled slot stays reserved and the
+  banner stays hidden. With ads enabled, missing IDs and Pro also suppress the
+  banner. Text-only footer links remain ordinary in-house links.
 - Privacy copy discloses conditional Carbon loading and third-party page access;
   do not claim the script is sandboxed or that editor content is inaccessible.
 

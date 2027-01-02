@@ -6,6 +6,8 @@ import { STORAGE_KEY, usePro } from "../../../pro/licensing/usePro";
 import { isAdsEnabled } from "@/lib/feature-flags";
 import { getCarbonScriptUrl } from "@/lib/ads-config";
 
+const CREATIVE_TIMEOUT_MS = 5_000;
+
 export function isCarbonPreviewHost(hostname: string): boolean {
   // Workers Builds also publishes branch and commit URLs for this project.
   return (
@@ -54,7 +56,13 @@ function hasSavedProLicense(): boolean {
   }
 }
 
-function FreeCarbonAd({ src }: { src: string | null }) {
+function FreeCarbonAd({
+  src,
+  onUnfilledChange,
+}: {
+  src: string | null;
+  onUnfilledChange?: (unfilled: boolean) => void;
+}) {
   const { isPro } = usePro();
   const [restored, setRestored] = useState(false);
   const host = useRef<HTMLDivElement>(null);
@@ -64,6 +72,7 @@ function FreeCarbonAd({ src }: { src: string | null }) {
   useEffect(() => {
     if (!eligible || !src) return;
     const container = host.current;
+    let stopWatching: (() => void) | undefined;
     // Defer insertion until after license restoration and cancel Strict Mode's
     // throwaway effect. Use Carbon's script ID inside its placement container;
     // next/script would move it away from the tag's expected insertion point.
@@ -74,13 +83,42 @@ function FreeCarbonAd({ src }: { src: string | null }) {
       script.id = "_carbonads_js";
       script.src = src;
       script.async = true;
+      // A successful script response can still leave an empty slot.
+      const checkCreative = () => {
+        const text = container.querySelector("#carbonads .carbon-text");
+        if (!text?.textContent?.trim()) return false;
+        stopWatching?.();
+        onUnfilledChange?.(false);
+        return true;
+      };
+      const markUnfilled = () => {
+        clearTimeout(deadline);
+        if (!checkCreative()) onUnfilledChange?.(true);
+      };
+      // Keep watching after the deadline so a late creative can reclaim the
+      // desktop rail without inserting or requesting a second tag.
+      const observer = new MutationObserver(checkCreative);
+      observer.observe(container, {
+        childList: true,
+        subtree: true,
+        characterData: true,
+      });
+      const deadline = setTimeout(markUnfilled, CREATIVE_TIMEOUT_MS);
+      script.addEventListener("error", markUnfilled, { once: true });
+      stopWatching = () => {
+        clearTimeout(deadline);
+        observer.disconnect();
+        script.removeEventListener("error", markUnfilled);
+      };
       container.appendChild(script);
     }, 0);
     return () => {
       clearTimeout(timer);
+      stopWatching?.();
       container?.replaceChildren();
+      onUnfilledChange?.(false);
     };
-  }, [eligible, src]);
+  }, [eligible, onUnfilledChange, src]);
 
   if (!eligible) return null;
   return (
@@ -91,8 +129,16 @@ function FreeCarbonAd({ src }: { src: string | null }) {
   );
 }
 
-export default function CarbonAd({ preview = false }: { preview?: boolean }) {
+export default function CarbonAd({
+  preview = false,
+  onUnfilledChange,
+}: {
+  preview?: boolean;
+  onUnfilledChange?: (unfilled: boolean) => void;
+}) {
   if (preview) return <FreeCarbonAd src={null} />;
   const src = getCarbonScriptUrl();
-  return isAdsEnabled() && src ? <FreeCarbonAd src={src} /> : null;
+  return isAdsEnabled() && src ? (
+    <FreeCarbonAd src={src} onUnfilledChange={onUnfilledChange} />
+  ) : null;
 }

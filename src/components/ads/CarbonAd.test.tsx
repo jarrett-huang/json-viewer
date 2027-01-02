@@ -134,3 +134,32 @@ test("becoming Pro removes an existing slot and script", () => {
   expect(scripts()).toHaveLength(0);
   expect(screen.queryByRole("complementary")).toBeNull();
 });
+
+test.each([
+  { arrival: "before", late: false },
+  { arrival: "after", late: true },
+])("a creative arriving $arrival the deadline wins", async ({ late }) => {
+  const onUnfilledChange = jest.fn();
+  render(<CarbonAd onUnfilledChange={onUnfilledChange} />);
+  act(() => jest.advanceTimersByTime(0));
+  const creative = document.createElement("div");
+  creative.id = "carbonads";
+  const text = document.createElement("span");
+  text.className = "carbon-text";
+  creative.append(text);
+  await act(async () => scripts()[0].after(creative));
+  act(() => jest.advanceTimersByTime(4_999));
+  expect(onUnfilledChange).not.toHaveBeenCalled();
+  if (late) {
+    act(() => jest.advanceTimersByTime(1));
+    expect(onUnfilledChange).toHaveBeenLastCalledWith(true);
+  }
+  await act(async () => {
+    text.textContent = "Creative copy";
+  });
+  expect(onUnfilledChange).toHaveBeenLastCalledWith(false);
+  onUnfilledChange.mockClear();
+  act(() => jest.advanceTimersByTime(5_000));
+  expect(onUnfilledChange).not.toHaveBeenCalled();
+  expect(scripts()).toHaveLength(1);
+});

@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { waitForEditor } from "./helpers/editor";
 
 // Local test artwork and markup only; the network route never reaches Carbon.
@@ -36,6 +36,19 @@ const enabled =
 function mobileEditorBottom({ width, height }: { width: number; height: number }) {
   // JsonViewer's pb-2 is 0.5rem, and the root font size is 4vmin.
   return height - Math.min(width, height) * 0.02;
+}
+
+async function stickyNavbarHeight(page: Page) {
+  const nav = page.locator(".NavBar");
+  await expect(nav).toBeInViewport({ ratio: 1 });
+  const box = (await nav.boundingBox())!;
+  expect(box.y).toBeCloseTo(0, 1);
+  expect(
+    await nav.evaluate((el) =>
+      el.contains(document.elementFromPoint(innerWidth / 2, 4))
+    )
+  ).toBe(true);
+  return box.height;
 }
 
 for (const pro of [false, true]) {
@@ -192,6 +205,8 @@ for (const width of [1366, 1920, 1024, 1023, 768, 390, 375, 320]) {
       });
       expect(contrast).toBeGreaterThanOrEqual(4.5);
       if (width >= 1024) {
+        await expect(page.locator(".NavBar")).toHaveCSS("position", "static");
+        expect(ad!.width).toBe(164);
         expect(ad!.y).toBeCloseTo(boundary.y, 1);
         expect(ad!.height).toBeCloseTo(380, 1);
         expect(ad!.height).toBeLessThan(boundary.height);
@@ -208,8 +223,9 @@ for (const width of [1366, 1920, 1024, 1023, 768, 390, 375, 320]) {
         ).toBe(height);
       } else {
         expect(ad!.height).toBeLessThanOrEqual(160);
-        await expect(page.locator(".NavBar")).toBeInViewport({ ratio: 1 });
+        const navHeight = await stickyNavbarHeight(page);
         await expect(page.locator(".carbon-ad")).toBeInViewport({ ratio: 1 });
+        expect(ad!.y).toBeGreaterThan(navHeight);
         const image = (await page.locator(".carbon-img").boundingBox())!;
         const text = (await page.locator(".carbon-text").boundingBox())!;
         const attribution = (await page
@@ -241,7 +257,7 @@ for (const width of [1366, 1920, 1024, 1023, 768, 390, 375, 320]) {
         expect(ad!.y + ad!.height).toBeLessThan(toolbar.y);
         expect(toolbar.y + toolbar.height).toBeCloseTo(boundary.y, 1);
         expect(boundary.y).toBeLessThan(height);
-        expect(editor!.height).toBeCloseTo(height, 0);
+        expect(editor!.height).toBeCloseTo(height - navHeight, 0);
         const scroll = () =>
           page.evaluate(() => ({
             y: scrollY,
@@ -249,7 +265,7 @@ for (const width of [1366, 1920, 1024, 1023, 768, 390, 375, 320]) {
           }));
         const initial = await scroll();
         expect(initial.y).toBe(0);
-        expect(Math.abs(initial.max - toolbar.y)).toBeLessThanOrEqual(1);
+        expect(Math.abs(initial.max - (toolbar.y - navHeight))).toBeLessThanOrEqual(1);
         // Travel past the midpoint without requesting the full scroll range.
         const wheelDelta = Math.ceil((initial.max * 3) / 4);
         const scrollBy = async (delta: number, x: number, y: number) => {
@@ -267,7 +283,7 @@ for (const width of [1366, 1920, 1024, 1023, 768, 390, 375, 320]) {
         await scrollBy(wheelDelta, ad!.x + ad!.width / 2, ad!.y + 25);
         const tabs = page.locator(".view-switcher");
         await expect
-          .poll(async () => Math.abs((await tabs.boundingBox())!.y))
+          .poll(async () => Math.abs((await tabs.boundingBox())!.y - navHeight))
           .toBeLessThanOrEqual(1);
         const bottomTabs = (await tabs.boundingBox())!;
         const bottomCard = (await card.boundingBox())!;
@@ -275,12 +291,14 @@ for (const width of [1366, 1920, 1024, 1023, 768, 390, 375, 320]) {
         expect(
           Math.abs(bottomCard.y + bottomCard.height - mobileEditorBottom({ width, height }))
         ).toBeLessThanOrEqual(1);
-        await expect(page.locator(".carbon-ad")).not.toBeInViewport();
-        await expect(page.locator(".NavBar")).not.toBeInViewport();
+        expect((await page.locator(".carbon-ad").boundingBox())!.y + ad!.height)
+          .toBeLessThan(navHeight);
+        await stickyNavbarHeight(page);
 
-        await scrollBy(-wheelDelta, width / 2, bottomTabs.height / 2);
+        await scrollBy(-wheelDelta, width / 2, bottomTabs.y + bottomTabs.height / 2);
         await expect.poll(async () => (await scroll()).y).toBe(0);
         await expect(page.locator(".carbon-ad")).toBeInViewport({ ratio: 1 });
+        await stickyNavbarHeight(page);
 
         // Saved Pro removes both the slot and the outer scroll range.
         await page.evaluate(() => {
@@ -342,8 +360,9 @@ test.describe("Carbon in a touch viewport", () => {
     const tabs = page.locator(".view-switcher");
     const card = page.locator(".JsonViewer > .rounded-xl");
     const expectBottom = async () => {
+      const navHeight = await stickyNavbarHeight(page);
       await expect
-        .poll(async () => Math.abs((await tabs.boundingBox())!.y))
+        .poll(async () => Math.abs((await tabs.boundingBox())!.y - navHeight))
         .toBeLessThanOrEqual(1);
       const { y, height } = (await card.boundingBox())!;
       expect(Math.abs(y + height - mobileEditorBottom(page.viewportSize()!)))
@@ -403,10 +422,11 @@ test.describe("Carbon in a touch viewport", () => {
   });
 });
 
-test("blocked Carbon leaves the editor usable without another ad network", async ({
+test("blocked Carbon keeps the mobile slot and editor usable", async ({
   page,
 }) => {
   test.skip(!enabled, "Requires enabled test server");
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.route("**/carbon.js?**", (route) => route.abort());
   await page.goto("/");
   await expect(page.locator(".carbon-ad")).toBeVisible();
@@ -414,8 +434,67 @@ test("blocked Carbon leaves the editor usable without another ad network", async
   await page.getByRole("tab", { name: "View", exact: true }).click();
   await expect(page.getByLabel(/^json viewer tree$/i)).toBeVisible();
   await expect(page.locator("#carbonads")).toHaveCount(0);
-  await expect(page.locator(".donation-banner")).toHaveCount(0);
+  await expect(page.getByRole("complementary", { name: "Support JSON Viewer" })).toHaveCount(0);
 });
+
+for (const failure of ["blocked", "unfilled"]) {
+  test(`${failure} Carbon restores the full-width desktop editor and support banner`, async ({
+    page,
+  }, testInfo) => {
+    test.skip(!enabled, "Requires enabled test server");
+    await page.setViewportSize({ width: 1366, height: 768 });
+    let requests = 0;
+    await page.route("**/carbon.js?**", (route) => {
+      requests++;
+      return failure === "blocked"
+        ? route.abort()
+        : route.fulfill({
+            contentType: "application/javascript",
+            body: `document.getElementById("_carbonads_js").insertAdjacentHTML("afterend", '<div id="carbonads"></div>');`,
+          });
+    });
+    await page.goto("/");
+    const rail = page.locator(".carbon-ad");
+    const card = page.locator(".JsonViewer > .rounded-xl");
+    const banner = page.getByRole("complementary", { name: "Support JSON Viewer" });
+    if (failure === "unfilled") {
+      await expect(page.locator("#carbonads")).toBeAttached();
+      await expect(rail).toBeVisible();
+      await expect(banner).toHaveCount(0);
+    }
+    await expect(banner).toBeVisible({ timeout: 10_000 });
+    await expect(rail).toBeHidden();
+    expect(await rail.boundingBox()).toBeNull();
+    const fallback = (await card.boundingBox())!;
+    expect(requests).toBe(1);
+    await page.getByRole("button", { name: "Dismiss donation banner" }).click();
+    await page.reload();
+    await expect(page.locator(".editor-workspace")).toHaveAttribute("data-carbon-unfilled", "true", { timeout: 10_000 });
+    await expect(banner).toHaveCount(0);
+    await expect(rail).toBeHidden();
+    expect(requests).toBe(2);
+
+    // Saved Pro uses the ad-free desktop columns, with no Carbon request.
+    await page.evaluate(() => {
+      localStorage.setItem(
+        "jsonviewer.pro.license.v1",
+        JSON.stringify({ key: "test-license", valid: true, checkedAt: Date.now() })
+      );
+    });
+    await page.reload();
+    await waitForEditor(page);
+    const adFree = (await card.boundingBox())!;
+    expect(fallback.x).toBeCloseTo(adFree.x, 1);
+    expect(fallback.width).toBeCloseTo(adFree.width, 1);
+    await expect(rail).toHaveCount(0);
+    await expect(banner).toHaveCount(0);
+    expect(requests).toBe(2);
+    await testInfo.attach("desktop-widths", {
+      contentType: "application/json",
+      body: JSON.stringify({ fallback: fallback.width, adFree: adFree.width }),
+    });
+  });
+}
 
 for (const width of [320, 375, 768, 1023, 1024, 1366, 1920]) {
   test(`Carbon long creative grows without cropping at ${width}px`, async ({

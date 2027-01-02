@@ -14,6 +14,7 @@
 @media (width < 1024px) {
   html:has(main > .editor-workspace > .carbon-ad) {
     scroll-snap-type: y mandatory;
+    scroll-padding-top: var(--navbar-height);
   }
 
   /* Keep the document as the scroll container, including on mobile Safari. */
@@ -28,24 +29,35 @@
     height: auto;
   }
 
-  /* The navbar scrolls away with the ad. The top snap area covers both.
-     An exceptionally tall creative can still be scrolled through. */
+  main:has(> .editor-workspace > .carbon-ad) > .NavBar {
+    position: sticky;
+    top: 0;
+    flex-shrink: 0;
+  }
+
+  /* The initial snap area starts below the sticky navbar. An exceptionally
+     tall creative can still be scrolled through. */
   main:has(> .editor-workspace > .carbon-ad)::before {
     content: "";
     position: absolute;
-    inset: 0 0 100dvh;
+    inset: var(--navbar-height) 0 auto;
+    height: calc(100dvh - var(--navbar-height));
     pointer-events: none;
     scroll-snap-align: start;
   }
 
   .editor-workspace:has(> .carbon-ad) > .JsonViewer {
-    flex: 0 0 100dvh;
+    flex: 0 0 calc(100dvh - var(--navbar-height));
     scroll-snap-align: start;
   }
 
   .editor-workspace:has(> .carbon-ad) .view-switcher {
     flex-shrink: 0;
   }
+}
+
+.carbon-fallback-banner {
+  display: none;
 }
 
 /* Static, unclipped placement. Long creatives grow the row rather than hide
@@ -181,7 +193,13 @@
 }
 
 @media (min-width: 1024px) {
-  .editor-workspace:has(.carbon-ad) {
+  .carbon-fallback-banner {
+    display: contents;
+  }
+  .editor-workspace[data-carbon-unfilled] > .carbon-ad {
+    display: none;
+  }
+  .editor-workspace:not([data-carbon-unfilled]):has(.carbon-ad) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 164px;
     grid-template-rows: auto minmax(min-content, 1fr);
@@ -190,14 +208,14 @@
   }
   /* Expose the toolbar and input card to the shared grid without changing
      their DOM or the ad-free layout. Toolbar spans both columns. */
-  .editor-workspace:has(.carbon-ad) > .JsonViewer {
+  .editor-workspace:not([data-carbon-unfilled]):has(.carbon-ad) > .JsonViewer {
     display: contents;
   }
-  .editor-workspace:has(.carbon-ad) .view-switcher {
+  .editor-workspace:not([data-carbon-unfilled]):has(.carbon-ad) .view-switcher {
     grid-column: 1 / -1;
     grid-row: 1;
   }
-  .editor-workspace:has(.carbon-ad) .JsonViewer > .rounded-xl {
+  .editor-workspace:not([data-carbon-unfilled]):has(.carbon-ad) .JsonViewer > .rounded-xl {
     grid-column: 1;
     grid-row: 2;
     min-width: 0;
