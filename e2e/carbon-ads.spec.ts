@@ -103,7 +103,8 @@ for (const width of [1366, 1920, 1024, 1023, 768, 390, 375, 320]) {
       await expect(page.locator(".donation-banner")).toHaveCount(0);
       const ad = await page.locator(".carbon-ad").boundingBox();
       expect(ad).not.toBeNull();
-      expect(ad!.height).toBeGreaterThanOrEqual(280);
+      // Firefox can round a 280px box down by a tiny fraction at 320px.
+      expect(Math.round(ad!.height)).toBeGreaterThanOrEqual(280);
       expect(ad!.y).toBeGreaterThanOrEqual(0);
       expect(ad!.x + ad!.width).toBeLessThanOrEqual(width);
       const editor = await page.locator(".JsonViewer").boundingBox();
